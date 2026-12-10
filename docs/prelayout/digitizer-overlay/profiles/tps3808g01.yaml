@@ -1,0 +1,18 @@
+# Pinout as checked in CRITICAL_REVIEW 2026-12-09 (RESET 1, MR 3, CT 4, SENSE 5, VDD 6).
+schema: atopile.part-profile/1
+mpn: TPS3808G01DBVR
+manufacturer: Texas Instruments
+orderables: [TPS3808G01DBVR, TPS3808G01DBVT]
+datasheet: {doc: "TI TPS3808 datasheet", url: "https://www.ti.com/lit/ds/symlink/tps3808.pdf"}
+status: draft
+package: {case: SOT-23-6 (DBV), pads: ["1", "2", "3", "4", "5", "6"]}
+pins:
+  "1": {name: RESET_N, role: open_drain}
+  "2": {name: GND, role: gnd}
+  "3": {name: MR_N, role: input}
+  "4": {name: CT, role: analog}
+  "5": {name: SENSE, role: analog}
+  "6": {name: VDD, role: power_in}
+supervisor: {sense: SENSE, out: RESET_N}
+rules:
+  - {pin: RESET_N, pull_up: true, why: "open-drain output", cite: "pin functions"}

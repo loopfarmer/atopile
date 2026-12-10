@@ -1,0 +1,15 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component SXLP_550:
+    trait is_atomic_part<manufacturer="Mini-Circuits", partnumber="SXLP-550+", footprint="MiniCircuits_HF1139.kicad_mod", symbol="SXLP_550.kicad_sym">
+    trait has_designator_prefix<prefix="FL">
+    signal IN ~ pin 1
+    signal GND_2 ~ pin 2
+    signal GND_3 ~ pin 3
+    signal GND_4 ~ pin 4
+    signal GND_5 ~ pin 5
+    signal GND_6 ~ pin 6
+    signal GND_7 ~ pin 7
+    signal OUT ~ pin 8

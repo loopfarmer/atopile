@@ -1,0 +1,9 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component R100K:
+    trait is_atomic_part<manufacturer="Vishay", partnumber="TNPW0402100KBEED", footprint="R_0402.kicad_mod", symbol="R100K.kicad_sym">
+    trait has_designator_prefix<prefix="R">
+    signal a ~ pin 1
+    signal b ~ pin 2

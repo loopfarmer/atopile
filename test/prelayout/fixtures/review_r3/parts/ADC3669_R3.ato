@@ -1,0 +1,24 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component ADC3669_R3:
+    """Fixture subset: supplies and channel A only"""
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="ADC3669IRTDR", footprint="TI_RTD0064B_subset.kicad_mod", symbol="ADC3669_R3.kicad_sym">
+    trait has_designator_prefix<prefix="U">
+    signal GND_1 ~ pin 1
+    signal DVDD12_2 ~ pin 2
+    signal AVDD12_15 ~ pin 15
+    signal GND_16 ~ pin 16
+    signal AVDD18_17 ~ pin 17
+    signal AVDD18_20 ~ pin 20
+    signal AVDD12_22 ~ pin 22
+    signal GND_23 ~ pin 23
+    signal AVDD18_29 ~ pin 29
+    signal AVDD18_32 ~ pin 32
+    signal AVDD12_34 ~ pin 34
+    signal DVDD12_47 ~ pin 47
+    signal DVDD18_58 ~ pin 58
+    signal GND_EP ~ pin 65
+    signal INAP ~ pin 7
+    signal INAM ~ pin 8

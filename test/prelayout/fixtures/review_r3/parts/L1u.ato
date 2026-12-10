@@ -1,0 +1,9 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component L1u:
+    trait is_atomic_part<manufacturer="Coilcraft", partnumber="XGL4020-102MEC", footprint="L_1210.kicad_mod", symbol="L1u.kicad_sym">
+    trait has_designator_prefix<prefix="L">
+    signal a ~ pin 1
+    signal b ~ pin 2

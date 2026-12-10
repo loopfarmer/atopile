@@ -1,0 +1,10 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component UFL:
+    trait is_atomic_part<manufacturer="Hirose", partnumber="U.FL-R-SMT-1(10)", footprint="UFL.kicad_mod", symbol="UFL.kicad_sym">
+    trait has_designator_prefix<prefix="J">
+    signal SIG ~ pin 1
+    signal GND ~ pin 2
+    signal GND2 ~ pin 3

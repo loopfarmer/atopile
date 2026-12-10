@@ -1,0 +1,34 @@
+(footprint "MiniCircuits_DB1627_TCM1_63AX"
+	(version 20240108)
+	(layer "F.Cu")
+	(pad "1" smd roundrect
+		(at -1.525 -1.27)
+		(size 1.15 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd roundrect
+		(at -1.525 0.0)
+		(size 1.15 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "3" smd roundrect
+		(at -1.525 1.27)
+		(size 1.15 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "4" smd roundrect
+		(at 1.525 1.27)
+		(size 1.15 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "5" smd roundrect
+		(at 1.525 0.0)
+		(size 1.15 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "6" smd roundrect
+		(at 1.525 -1.27)
+		(size 1.15 0.76)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+)

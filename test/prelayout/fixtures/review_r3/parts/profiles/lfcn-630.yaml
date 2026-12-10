@@ -1,0 +1,19 @@
+schema: atopile.part-profile/1
+mpn: LFCN-630+
+manufacturer: Mini-Circuits
+orderables: [LFCN-630+]
+datasheet: {doc: "Mini-Circuits LFCN-630+ datasheet", url: "https://www.minicircuits.com/pdfs/LFCN-630+.pdf"}
+status: verified
+package: {case: FV1206, pads: ["1", "2", "3", "4"]}
+pins:
+  "1": {name: RF_IN, role: rf_in}
+  "3": {name: RF_OUT, role: rf_out}
+  "2": {name: GND_2, role: gnd}
+  "4": {name: GND_4, role: gnd}
+rf:
+  type: lowpass
+  passband_mhz: [0, 630]      # insertion loss <= 1.2 dB max
+  il_db: 1.2
+  fc_3db_mhz: 830             # F2, 3 dB typ
+  rejection_db: [[1000, 20]]  # F3 min; the 40 dB at 1050-3500 is typical, not credited
+  cite: "electrical specifications (F1-F3 minimums)"

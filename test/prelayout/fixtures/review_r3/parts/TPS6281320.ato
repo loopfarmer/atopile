@@ -1,0 +1,16 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component TPS6281320:
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TPS6281320QWRWYRQ1", footprint="TI_RWY0009A.kicad_mod", symbol="TPS6281320.kicad_sym">
+    trait has_designator_prefix<prefix="U">
+    signal MODE ~ pin 1
+    signal VIN ~ pin 2
+    signal SW ~ pin 3
+    signal GND ~ pin 4
+    signal FB ~ pin 5
+    signal SS ~ pin 6
+    signal COMP ~ pin 7
+    signal EN ~ pin 8
+    signal PG ~ pin 9

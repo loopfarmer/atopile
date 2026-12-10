@@ -1,0 +1,34 @@
+# RPS 12-pin pin table as for the TPS7A52 (IN 1/2, EN 3, NR 4, BIAS 5, GND 6/7/12, PG 8,
+# FB 9, OUT 10/11; CRITICAL_REVIEW 2026-12-09). vref 0.8 V matches the R2 dividers. Verify.
+schema: atopile.part-profile/1
+mpn: TPS7A53RPS*
+manufacturer: Texas Instruments
+orderables: [TPS7A53RPSR, TPS7A53RPST]
+datasheet: {doc: "TI SBVS297B (TPS7A53)", url: "https://www.ti.com/lit/ds/symlink/tps7a53.pdf"}
+status: draft
+package: {case: RPS 12-pin VQFN-HR, pads: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]}
+pins:
+  "1": {name: VIN, role: power_in, aliases: [IN]}
+  "2": {name: IN_2, role: power_in, aliases: [VIN]}
+  "3": {name: EN, role: enable}
+  "4": {name: NR_SS, role: analog}
+  "5": {name: BIAS, role: analog}   # unused-BIAS guidance not yet confirmed: no grounded check
+  "6": {name: GND, role: gnd}
+  "7": {name: GND_7, role: gnd}
+  "8": {name: PG, role: power_good}
+  "9": {name: FB, role: feedback}
+  "10": {name: VOUT, role: power_out, aliases: [OUT]}
+  "11": {name: OUT_11, role: power_out, aliases: [VOUT]}
+  "12": {name: GND_12, role: gnd}
+regulator:
+  type: ldo
+  vin: VIN
+  vout: VOUT
+  en: EN
+  pg: PG
+  fb: FB
+  vref_v: 0.8
+  iout_max_a: 3.0
+  min_cout_uf: 47
+  cout_cite: "pin functions: OUT >= 47 uF nominal (as quoted in build_uhf_fmc_dig_r3.py)"
+  cite: "pin functions"

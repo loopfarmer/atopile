@@ -1,0 +1,328 @@
+#pragma experiment("TRAITS")
+from "parts/R10K.ato" import R10K
+from "parts/R49R9.ato" import R49R9
+from "parts/R25K5.ato" import R25K5
+from "parts/R15K8.ato" import R15K8
+from "parts/R18K0.ato" import R18K0
+from "parts/R12K0.ato" import R12K0
+from "parts/R71K5.ato" import R71K5
+from "parts/R44K2.ato" import R44K2
+from "parts/R4K99.ato" import R4K99
+from "parts/R100K.ato" import R100K
+from "parts/C100n.ato" import C100n
+from "parts/C4n7.ato" import C4n7
+from "parts/C10u.ato" import C10u
+from "parts/C22u.ato" import C22u
+from "parts/C47u.ato" import C47u
+from "parts/L1u.ato" import L1u
+from "parts/UFL.ato" import UFL
+from "parts/PwrIn.ato" import PwrIn
+from "parts/TPS6281320.ato" import TPS6281320
+from "parts/TPS7A9401.ato" import TPS7A9401
+from "parts/TCM2_33WX.ato" import TCM2_33WX
+from "parts/ADC_20_4.ato" import ADC_20_4
+from "parts/LFCN_630.ato" import LFCN_630
+from "parts/TPS7A5201.ato" import TPS7A5201
+from "parts/ADC3669.ato" import ADC3669
+
+
+module R3ReviewAfter:
+    """The same sections as fixed on 2026-12-09."""
+    signal gnd
+    signal p3v3
+    signal buck_2v15
+    signal buck_1v55
+    signal avdd_1v8
+    signal avdd_1v2
+    signal dvdd_1v8
+    signal dvdd_1v2
+    signal rf_in_dc
+    signal rf_bal_in
+    signal adc_in_p
+    signal adc_in_n
+    signal bal_p
+    signal bal_n
+    signal rf_hub_in
+    signal rf_hub_mid
+    signal rf_hub_out
+    signal rf_cpl
+    gnd.override_net_name = "GND"
+    p3v3.override_net_name = "P3V3_FMC"
+    buck_2v15.override_net_name = "BUCK_2V15"
+    buck_1v55.override_net_name = "BUCK_1V55"
+    avdd_1v8.override_net_name = "AVDD_1V8"
+    avdd_1v2.override_net_name = "AVDD_1V2"
+    dvdd_1v8.override_net_name = "DVDD_1V8"
+    dvdd_1v2.override_net_name = "DVDD_1V2"
+    adc_in_p.override_net_name = "ADC_IN_P"
+    adc_in_n.override_net_name = "ADC_IN_N"
+
+    j_pwr = new PwrIn
+    j_pwr.P3V3 ~ p3v3
+    j_pwr.GND ~ gnd
+
+    u7 = new TPS6281320
+    u7.VIN ~ p3v3
+    u7.MODE ~ p3v3
+    u7.EN ~ p3v3
+    u7.PG ~ gnd
+    u7.GND ~ gnd
+    u7.COMP ~ gnd
+    u7_ss = new C4n7
+    u7_ss.a ~ u7.SS
+    u7_ss.b ~ gnd
+    u7_cin = new C10u
+    u7_cin.a ~ p3v3
+    u7_cin.b ~ gnd
+    l3 = new L1u
+    l3.a ~ u7.SW
+    l3.b ~ buck_2v15
+    u7_cout = new C22u
+    u7_cout.a ~ buck_2v15
+    u7_cout.b ~ gnd
+    u7_rtop = new R25K5
+    u7_rtop.a ~ buck_2v15
+    u7_rtop.b ~ u7.FB
+    u7_rbot = new R10K
+    u7_rbot.a ~ u7.FB
+    u7_rbot.b ~ gnd
+
+    u8 = new TPS6281320
+    u8.VIN ~ p3v3
+    u8.MODE ~ p3v3
+    u8.EN ~ p3v3
+    u8.PG ~ gnd
+    u8.GND ~ gnd
+    u8.COMP ~ gnd
+    u8_ss = new C4n7
+    u8_ss.a ~ u8.SS
+    u8_ss.b ~ gnd
+    u8_cin = new C10u
+    u8_cin.a ~ p3v3
+    u8_cin.b ~ gnd
+    l4 = new L1u
+    l4.a ~ u8.SW
+    l4.b ~ buck_1v55
+    u8_cout = new C22u
+    u8_cout.a ~ buck_1v55
+    u8_cout.b ~ gnd
+    u8_rtop = new R15K8
+    u8_rtop.a ~ buck_1v55
+    u8_rtop.b ~ u8.FB
+    u8_rbot = new R10K
+    u8_rbot.a ~ u8.FB
+    u8_rbot.b ~ gnd
+
+    u4 = new TPS7A9401
+    u4.IN_1 ~ buck_2v15
+    u4.IN_2 ~ buck_2v15
+    u4.GND_6 ~ gnd
+    u4.GND_EP ~ gnd
+    u4.OUT_8 ~ avdd_1v8
+    u4.OUT_9 ~ avdd_1v8
+    u4.OUT_10 ~ avdd_1v8
+    u4_cin = new C10u
+    u4_cin.a ~ buck_2v15
+    u4_cin.b ~ gnd
+    u4_cout = new C10u
+    u4_cout.a ~ avdd_1v8
+    u4_cout.b ~ gnd
+    u4_rnr = new R18K0
+    u4_rnr.a ~ u4.NR_SS
+    u4_rnr.b ~ gnd
+    u4_cnr = new C100n
+    u4_cnr.a ~ u4.NR_SS
+    u4_cnr.b ~ gnd
+    u4_rpg_bot = new R10K
+    u4_rpg_bot.a ~ u4.FB_PG
+    u4_rpg_bot.b ~ gnd
+    u4_rpg_top = new R71K5
+    u4_rpg_top.a ~ avdd_1v8
+    u4_rpg_top.b ~ u4.FB_PG
+
+    u5 = new TPS7A9401
+    u5.IN_1 ~ buck_2v15
+    u5.IN_2 ~ buck_2v15
+    u5.GND_6 ~ gnd
+    u5.GND_EP ~ gnd
+    u5.OUT_8 ~ avdd_1v2
+    u5.OUT_9 ~ avdd_1v2
+    u5.OUT_10 ~ avdd_1v2
+    u5_cin = new C10u
+    u5_cin.a ~ buck_2v15
+    u5_cin.b ~ gnd
+    u5_cout = new C10u
+    u5_cout.a ~ avdd_1v2
+    u5_cout.b ~ gnd
+    u5_rnr = new R12K0
+    u5_rnr.a ~ u5.NR_SS
+    u5_rnr.b ~ gnd
+    u5_cnr = new C100n
+    u5_cnr.a ~ u5.NR_SS
+    u5_cnr.b ~ gnd
+    u5_rpg_bot = new R10K
+    u5_rpg_bot.a ~ u5.FB_PG
+    u5_rpg_bot.b ~ gnd
+    u5_rpg_top = new R44K2
+    u5_rpg_top.a ~ avdd_1v2
+    u5_rpg_top.b ~ u5.FB_PG
+
+    u6 = new TPS7A9401
+    u6.IN_1 ~ buck_2v15
+    u6.IN_2 ~ buck_2v15
+    u6.GND_6 ~ gnd
+    u6.GND_EP ~ gnd
+    u6.OUT_8 ~ dvdd_1v8
+    u6.OUT_9 ~ dvdd_1v8
+    u6.OUT_10 ~ dvdd_1v8
+    u6_cin = new C10u
+    u6_cin.a ~ buck_2v15
+    u6_cin.b ~ gnd
+    u6_cout = new C10u
+    u6_cout.a ~ dvdd_1v8
+    u6_cout.b ~ gnd
+    u6_rnr = new R18K0
+    u6_rnr.a ~ u6.NR_SS
+    u6_rnr.b ~ gnd
+    u6_cnr = new C100n
+    u6_cnr.a ~ u6.NR_SS
+    u6_cnr.b ~ gnd
+    u6_rpg_bot = new R10K
+    u6_rpg_bot.a ~ u6.FB_PG
+    u6_rpg_bot.b ~ gnd
+    u6_rpg_top = new R71K5
+    u6_rpg_top.a ~ dvdd_1v8
+    u6_rpg_top.b ~ u6.FB_PG
+
+    signal seq_dvdd12_pg
+    signal seq_avdd12_pg
+    u10.PG ~ seq_dvdd12_pg
+    u5.EN_UV ~ seq_dvdd12_pg
+    r_seq1 = new R100K
+    r_seq1.a ~ buck_2v15
+    r_seq1.b ~ seq_dvdd12_pg
+    c_seq1 = new C100n
+    c_seq1.a ~ seq_dvdd12_pg
+    c_seq1.b ~ gnd
+    u5.PG ~ seq_avdd12_pg
+    u4.EN_UV ~ seq_avdd12_pg
+    u6.EN_UV ~ seq_avdd12_pg
+    r_seq2 = new R100K
+    r_seq2.a ~ buck_2v15
+    r_seq2.b ~ seq_avdd12_pg
+    u4.PG ~ seq_out_pg_a
+    u6.PG ~ seq_out_pg_a
+    signal seq_out_pg_a
+    r_seq3 = new R100K
+    r_seq3.a ~ buck_2v15
+    r_seq3.b ~ seq_out_pg_a
+
+    u10 = new TPS7A5201
+    u10.IN_1 ~ buck_1v55
+    u10.IN_2 ~ buck_1v55
+    u10.EN ~ buck_1v55
+    u10.BIAS ~ p3v3
+    u10.GND_6 ~ gnd
+    u10.GND_7 ~ gnd
+    u10.GND_12 ~ gnd
+    u10.OUT_10 ~ dvdd_1v2
+    u10.OUT_11 ~ dvdd_1v2
+    u10_cin = new C10u
+    u10_cin.a ~ buck_1v55
+    u10_cin.b ~ gnd
+    u10_cbias = new C10u
+    u10_cbias.a ~ p3v3
+    u10_cbias.b ~ gnd
+    u10_cnr = new C4n7
+    u10_cnr.a ~ u10.NR
+    u10_cnr.b ~ gnd
+    u10_cout = new C10u
+    u10_cout.a ~ dvdd_1v2
+    u10_cout.b ~ gnd
+    u10_cout_bulk = new C47u
+    u10_cout_bulk.a ~ dvdd_1v2
+    u10_cout_bulk.b ~ gnd
+    u10_rtop = new R4K99
+    u10_rtop.a ~ dvdd_1v2
+    u10_rtop.b ~ u10.FB
+    u10_rbot = new R10K
+    u10_rbot.a ~ u10.FB
+    u10_rbot.b ~ gnd
+
+    u1 = new ADC3669
+    u1.GND_1 ~ gnd
+    u1.GND_16 ~ gnd
+    u1.GND_23 ~ gnd
+    u1.GND_EP ~ gnd
+    u1.AVDD18_17 ~ avdd_1v8
+    u1.AVDD18_20 ~ avdd_1v8
+    u1.AVDD18_29 ~ avdd_1v8
+    u1.AVDD18_32 ~ avdd_1v8
+    u1.AVDD12_15 ~ avdd_1v2
+    u1.AVDD12_22 ~ avdd_1v2
+    u1.AVDD12_34 ~ avdd_1v2
+    u1.DVDD12_2 ~ dvdd_1v2
+    u1.DVDD12_47 ~ dvdd_1v2
+    u1.DVDD18_58 ~ dvdd_1v8
+    c_a18_1 = new C100n
+    c_a18_1.a ~ avdd_1v8
+    c_a18_1.b ~ gnd
+    c_a18_2 = new C100n
+    c_a18_2.a ~ avdd_1v8
+    c_a18_2.b ~ gnd
+    c_a12 = new C100n
+    c_a12.a ~ avdd_1v2
+    c_a12.b ~ gnd
+    c_d12 = new C100n
+    c_d12.a ~ dvdd_1v2
+    c_d12.b ~ gnd
+    c_d18 = new C100n
+    c_d18.a ~ dvdd_1v8
+    c_d18.b ~ gnd
+    u1.INAP ~ adc_in_p
+    u1.INAM ~ adc_in_n
+
+    j_rf = new UFL
+    j_rf.GND ~ gnd
+    j_rf.GND2 ~ gnd
+    c_dcblk = new C100n
+    c_dcblk.a ~ j_rf.SIG
+    c_dcblk.b ~ rf_bal_in
+    t1 = new TCM2_33WX
+    t1.PRIMARY_DOT ~ rf_bal_in
+    t1.PRIMARY ~ gnd
+    t1.GND ~ gnd
+    t1.SECONDARY ~ bal_p
+    t1.SECONDARY_DOT ~ bal_n
+    c_inp = new C100n
+    c_inp.a ~ bal_p
+    c_inp.b ~ adc_in_p
+    c_inn = new C100n
+    c_inn.a ~ bal_n
+    c_inn.b ~ adc_in_n
+
+    j_hub_in = new UFL
+    j_hub_in.GND ~ gnd
+    j_hub_in.GND2 ~ gnd
+    j_hub_in.SIG ~ rf_hub_in
+    j_hub_out = new UFL
+    j_hub_out.GND ~ gnd
+    j_hub_out.GND2 ~ gnd
+    j_hub_out.SIG ~ rf_hub_out
+    j_cal = new UFL
+    j_cal.GND ~ gnd
+    j_cal.GND2 ~ gnd
+    j_cal.SIG ~ rf_cpl
+    cp101 = new ADC_20_4
+    cp101.INPUT ~ rf_hub_in
+    cp101.OUTPUT ~ rf_hub_mid
+    cp101.COUPLED ~ rf_cpl
+    cp101.GND ~ gnd
+    r_iso = new R49R9
+    r_iso.a ~ cp101.TERM_50R
+    r_iso.b ~ gnd
+    fl201 = new LFCN_630
+    fl201.RF_IN ~ rf_hub_mid
+    fl201.RF_OUT ~ rf_hub_out
+    fl201.GND_2 ~ gnd
+    fl201.GND_4 ~ gnd

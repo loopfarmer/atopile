@@ -1,0 +1,30 @@
+schema: atopile.prelayout/1
+# Reconstruction of review findings: report, don't fail the build.
+fail_on: never
+board: {layers: 12, thickness_mm: 1.6, stackup_confirmed: false, copper_oz: {outer: 1, inner: 0.5}}
+rails:
+  P3V3_FMC: {voltage: 3.3, source: external, budget_a: 3.0, cite: "VITA 57.1 3P3V"}
+net_classes:
+  ADC_IN_DIFF100: {impedance_ohm: 100, diff: true, width_mm: 0.1, gap_mm: 0.12, max_skew_mm: 0.05, nets: ["ADC_IN_*", "bal_?"]}
+  RF50: {impedance_ohm: 50, width_mm: 0.3, layer: outer, nets: ["*rf_*"]}
+length_groups:
+  ADC_IN: {nets: ["ADC_IN_*"], max_delta_mm: 0.05}
+rf:
+  band_mhz: [470, 608]
+  sample_rate_mhz: 450
+  chains:
+    # Review requirement: >= 40 dB from 675 MHz up (zone 4 folds onto the band).
+    - {name: hub_ch1, stages: [cp101, fl201], alias_rejection_db: 40, alias_bands_mhz: [[675, 900]]}
+builds:
+  before:
+    layout_intent:
+      vias: {through: {drill: 0.15, pad: 0.25}, micro: {drill: 0.15, pad: 0.25}}
+      min_track_mm: {outer: 0.105, inner: 0.10}
+      min_space_mm: 0.09
+      via_in_pad: {signal: true, filled: false}
+  after:
+    layout_intent:
+      vias: {through: {drill: 0.205, pad: 0.41}, micro: {drill: 0.16, pad: 0.32}}
+      min_track_mm: {outer: 0.105, inner: 0.10}
+      min_space_mm: 0.1016
+      via_in_pad: {signal: false}

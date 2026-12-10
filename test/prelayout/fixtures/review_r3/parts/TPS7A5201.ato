@@ -1,0 +1,19 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component TPS7A5201:
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TPS7A5201RPSR", footprint="TI_RPS0012A.kicad_mod", symbol="TPS7A5201.kicad_sym">
+    trait has_designator_prefix<prefix="U">
+    signal IN_1 ~ pin 1
+    signal IN_2 ~ pin 2
+    signal EN ~ pin 3
+    signal NR ~ pin 4
+    signal BIAS ~ pin 5
+    signal GND_6 ~ pin 6
+    signal GND_7 ~ pin 7
+    signal PG ~ pin 8
+    signal FB ~ pin 9
+    signal OUT_10 ~ pin 10
+    signal OUT_11 ~ pin 11
+    signal GND_12 ~ pin 12

@@ -1,0 +1,23 @@
+schema: atopile.part-profile/1
+mpn: SXLP-550+
+manufacturer: Mini-Circuits
+orderables: [SXLP-550+]
+datasheet: {doc: "Mini-Circuits SXLP-550+ datasheet", url: "https://www.minicircuits.com/pdfs/SXLP-550+.pdf"}
+status: verified
+package: {case: HF1139, pads: ["1", "2", "3", "4", "5", "6", "7", "8"]}
+pins:
+  "1": {name: IN, role: rf_in}
+  "8": {name: OUT, role: rf_out}
+  "2": {name: GND_2, role: gnd}
+  "3": {name: GND_3, role: gnd}
+  "4": {name: GND_4, role: gnd}
+  "5": {name: GND_5, role: gnd}
+  "6": {name: GND_6, role: gnd}
+  "7": {name: GND_7, role: gnd}
+rf:
+  type: lowpass
+  passband_mhz: [0, 550]      # loss < 1 dB
+  il_db: 1.0
+  fc_3db_mhz: 605             # nominal
+  rejection_db: [[800, 20], [1050, 35]]   # stopband: > 20 dB 800-1050, > 35 dB 1050-2000
+  cite: "low pass filter electrical specifications (passband, fco, stopband)"

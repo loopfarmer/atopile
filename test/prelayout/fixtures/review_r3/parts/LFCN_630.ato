@@ -1,0 +1,11 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component LFCN_630:
+    trait is_atomic_part<manufacturer="Mini-Circuits", partnumber="LFCN-630+", footprint="MiniCircuits_FV1206.kicad_mod", symbol="LFCN_630.kicad_sym">
+    trait has_designator_prefix<prefix="FL">
+    signal RF_IN ~ pin 1
+    signal GND_2 ~ pin 2
+    signal RF_OUT ~ pin 3
+    signal GND_4 ~ pin 4

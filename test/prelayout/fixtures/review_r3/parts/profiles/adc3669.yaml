@@ -1,0 +1,32 @@
+schema: atopile.part-profile/1
+mpn: ADC3669IRTD*
+manufacturer: Texas Instruments
+orderables: [ADC3669IRTDT]
+datasheet: {doc: "TI SBASAL3B (ADC3669)", url: "https://www.ti.com/lit/ds/symlink/adc3669.pdf"}
+status: draft   # supply/ground pins from the R3 builder; INAP/INAM numbers are fixture placeholders
+pins:
+  "1": {name: GND_1, role: gnd}
+  "16": {name: GND_16, role: gnd}
+  "23": {name: GND_23, role: gnd}
+  "65": {name: GND_EP, role: gnd}
+  "2": {name: DVDD12_2, role: power_in}
+  "47": {name: DVDD12_47, role: power_in}
+  "15": {name: AVDD12_15, role: power_in}
+  "22": {name: AVDD12_22, role: power_in}
+  "34": {name: AVDD12_34, role: power_in}
+  "17": {name: AVDD18_17, role: power_in}
+  "20": {name: AVDD18_20, role: power_in}
+  "29": {name: AVDD18_29, role: power_in}
+  "32": {name: AVDD18_32, role: power_in}
+  "58": {name: DVDD18_58, role: power_in}
+  "7": {name: INAP, role: analog}
+  "8": {name: INAM, role: analog}
+diff_pairs: [[INAP, INAM]]
+supplies:
+  - {pins: AVDD18, decoupling_per_pin: 1, decoupling_cite: "project rule: one 100 nF per supply pin (not a datasheet figure)"}
+  - {pins: AVDD12, decoupling_per_pin: 1, decoupling_cite: "project rule: one 100 nF per supply pin (not a datasheet figure)"}
+  - {pins: DVDD12, decoupling_per_pin: 1, decoupling_cite: "project rule: one 100 nF per supply pin (not a datasheet figure)"}
+  - {pins: DVDD18, decoupling_per_pin: 1, decoupling_cite: "project rule: one 100 nF per supply pin (not a datasheet figure)"}
+sequence:
+  order: [DVDD12, AVDD12, [AVDD18, DVDD18]]
+  cite: "9.2.5 power-up sequence"

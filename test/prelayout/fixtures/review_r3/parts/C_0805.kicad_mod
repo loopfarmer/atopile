@@ -1,0 +1,14 @@
+(footprint "C_0805"
+	(version 20240108)
+	(layer "F.Cu")
+	(pad "1" smd roundrect
+		(at -0.95 0)
+		(size 1.0 1.45)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd roundrect
+		(at 0.95 0)
+		(size 1.0 1.45)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+)

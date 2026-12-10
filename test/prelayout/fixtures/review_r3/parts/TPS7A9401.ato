@@ -1,0 +1,18 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component TPS7A9401:
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TPS7A9401DSCR", footprint="TI_DSC0010J.kicad_mod", symbol="TPS7A9401.kicad_sym">
+    trait has_designator_prefix<prefix="U">
+    signal IN_1 ~ pin 1
+    signal IN_2 ~ pin 2
+    signal EN_UV ~ pin 3
+    signal PG ~ pin 4
+    signal FB_PG ~ pin 5
+    signal GND_6 ~ pin 6
+    signal NR_SS ~ pin 7
+    signal OUT_8 ~ pin 8
+    signal OUT_9 ~ pin 9
+    signal OUT_10 ~ pin 10
+    signal GND_EP ~ pin 11

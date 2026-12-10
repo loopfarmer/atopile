@@ -1,0 +1,9 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component PwrIn:
+    trait is_atomic_part<manufacturer="Molex", partnumber="0532610271", footprint="PWR_2P.kicad_mod", symbol="PwrIn.kicad_sym">
+    trait has_designator_prefix<prefix="J">
+    signal P3V3 ~ pin 1
+    signal GND ~ pin 2

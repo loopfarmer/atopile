@@ -1,0 +1,32 @@
+schema: atopile.part-profile/1
+mpn: TPS7A9401DSCR
+manufacturer: Texas Instruments
+orderables: [TPS7A9401DSCR, TPS7A9401DSCT]
+datasheet: {doc: "TI SBVS336C (TPS7A94)", url: "https://www.ti.com/lit/ds/symlink/tps7a94.pdf"}
+status: draft   # pin map from the R3 builder as checked by the 2026-12-09 review
+package: {case: DSC 10-pin WSON + EP, pads: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]}
+pins:
+  "1": {name: IN_1, role: power_in}
+  "2": {name: IN_2, role: power_in}
+  "3": {name: EN_UV, role: enable}
+  "4": {name: PG, role: power_good}
+  "5": {name: FB_PG, role: feedback}
+  "6": {name: GND_6, role: gnd}
+  "7": {name: NR_SS, role: analog}
+  "8": {name: OUT_8, role: power_out}
+  "9": {name: OUT_9, role: power_out}
+  "10": {name: OUT_10, role: power_out}
+  "11": {name: GND_EP, role: gnd}
+rules:
+  - pin: FB_PG
+    divider: {top: OUT, bottom: GND}
+    why: "held at 0 V, PG never asserts and the NR/SS fast-charge current stays on"
+    cite: "8.1.5"
+regulator:
+  type: ldo
+  vin: IN
+  vout: OUT
+  en: EN_UV
+  pg: PG
+  vout_set: {pin: NR_SS, iset_a: 1.0e-4}   # VOUT = 100 uA x R(NR_SS)
+  cite: "8.1"

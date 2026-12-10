@@ -1,0 +1,21 @@
+schema: atopile.part-profile/1
+mpn: ADC-20-4+
+manufacturer: Mini-Circuits
+orderables: [ADC-20-4+]
+datasheet: {doc: "Mini-Circuits ADC-20-4+ datasheet", url: "https://www.minicircuits.com/pdfs/ADC-20-4+.pdf"}
+status: verified
+package: {case: CD542, pads: ["1", "2", "3", "4", "5", "6"]}
+pins:
+  "1": {name: INPUT, role: rf_in, aliases: [IN], cite: "pin connections"}
+  "6": {name: OUTPUT, role: rf_out, aliases: [OUT], cite: "pin connections"}
+  "3": {name: COUPLED, role: rf_out, aliases: [CPL], cite: "pin connections"}
+  "2": {name: GROUND, role: gnd, aliases: [GND], cite: "pin connections"}
+  "4": {name: TERM_50R, role: passive, cite: "pin connections: 50 ohm term external"}
+  "5": {name: ISOLATE, role: nc, cite: "pin connections: isolate (do not use)"}
+rules:
+  - pin: TERM_50R
+    resistor_to: gnd
+    ohms: [47, 53]
+    why: "pin 4 takes the coupler's external 50 ohm termination"
+    cite: "pin connections: 50 ohm term external"
+rf: {type: coupler, range_mhz: [5, 1000], cite: "electrical specifications"}

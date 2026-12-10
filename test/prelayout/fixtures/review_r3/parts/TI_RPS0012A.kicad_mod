@@ -1,0 +1,64 @@
+(footprint "TI_RPS0012A"
+	(version 20240108)
+	(layer "F.Cu")
+	(pad "1" smd roundrect
+		(at -1.0 -1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd roundrect
+		(at -0.6 -1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "3" smd roundrect
+		(at -0.19999999999999996 -1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "4" smd roundrect
+		(at 0.20000000000000018 -1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "5" smd roundrect
+		(at 0.6000000000000001 -1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "6" smd roundrect
+		(at 1.0 -1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "7" smd roundrect
+		(at -1.0 1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "8" smd roundrect
+		(at -0.6 1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "9" smd roundrect
+		(at -0.19999999999999996 1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "10" smd roundrect
+		(at 0.20000000000000018 1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "11" smd roundrect
+		(at 0.6000000000000001 1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "12" smd roundrect
+		(at 1.0 1.2)
+		(size 0.25 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+)

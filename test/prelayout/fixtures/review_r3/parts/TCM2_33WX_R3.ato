@@ -1,0 +1,14 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component TCM2_33WX_R3:
+    """R3 symbol before the 2026-12-09 datasheet pass"""
+    trait is_atomic_part<manufacturer="Mini-Circuits", partnumber="TCM2-33WX+", footprint="MiniCircuits_DB1627_TCM1_63AX.kicad_mod", symbol="TCM2_33WX_R3.kicad_sym">
+    trait has_designator_prefix<prefix="T">
+    signal NC ~ pin 1
+    signal PRI ~ pin 2
+    signal PRI_DOT ~ pin 3
+    signal SEC ~ pin 4
+    signal CT ~ pin 5
+    signal SEC_DOT ~ pin 6

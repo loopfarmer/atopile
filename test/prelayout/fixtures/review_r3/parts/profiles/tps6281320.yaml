@@ -1,0 +1,27 @@
+schema: atopile.part-profile/1
+mpn: TPS6281320QWRWYRQ1
+manufacturer: Texas Instruments
+orderables: [TPS6281320QWRWYRQ1]
+datasheet: {doc: "TI TPS62810-Q1 family datasheet, RWY pin table", url: "https://www.ti.com/lit/ds/symlink/tps62813-q1.pdf"}
+status: draft   # pins as checked in CRITICAL_REVIEW 2026-12-03/09; vref inferred from the R3 dividers
+package: {case: RWY 9-pin, pads: ["1", "2", "3", "4", "5", "6", "7", "8", "9"]}
+pins:
+  "1": {name: MODE, role: input, aliases: [MODE_SYNC]}
+  "2": {name: VIN, role: power_in}
+  "3": {name: SW, role: switch}
+  "4": {name: GND, role: gnd}
+  "5": {name: FB, role: feedback}
+  "6": {name: SS, role: analog, aliases: [SS_TR]}
+  "7": {name: COMP, role: input, aliases: [COMP_FSET]}
+  "8": {name: EN, role: enable}
+  "9": {name: PG, role: power_good}
+regulator:
+  type: buck
+  vin: VIN
+  sw: SW
+  fb: FB
+  en: EN
+  pg: PG
+  vref_v: 0.6
+  efficiency: 0.85
+  cite: "RWY pin table"

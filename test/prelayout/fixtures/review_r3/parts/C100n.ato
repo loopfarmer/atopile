@@ -1,0 +1,9 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component C100n:
+    trait is_atomic_part<manufacturer="Murata", partnumber="GRM155R71C104KA88D", footprint="C_0402.kicad_mod", symbol="C100n.kicad_sym">
+    trait has_designator_prefix<prefix="C">
+    signal a ~ pin 1
+    signal b ~ pin 2

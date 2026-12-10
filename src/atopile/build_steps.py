@@ -1205,3 +1205,6 @@ def generate_all(ctx: BuildStepContext) -> None:
 if __name__ == "__main__":
     # uv run python src/atopile/build_steps.py | dot -T png | imgcat
     print(muster.dependency_dag._to_graphviz().source)
+
+# Pre-layout checks register their own target on this muster.
+import atopile.prelayout.build_step  # noqa: E402,F401

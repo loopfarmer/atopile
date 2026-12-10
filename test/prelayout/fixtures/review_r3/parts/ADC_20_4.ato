@@ -1,0 +1,13 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component ADC_20_4:
+    trait is_atomic_part<manufacturer="Mini-Circuits", partnumber="ADC-20-4+", footprint="MiniCircuits_CD542.kicad_mod", symbol="ADC_20_4.kicad_sym">
+    trait has_designator_prefix<prefix="CP">
+    signal INPUT ~ pin 1
+    signal GND ~ pin 2
+    signal COUPLED ~ pin 3
+    signal TERM_50R ~ pin 4
+    signal ISOLATE ~ pin 5
+    signal OUTPUT ~ pin 6

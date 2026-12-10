@@ -1,0 +1,14 @@
+#pragma experiment("TRAITS")
+import is_atomic_part
+import has_designator_prefix
+
+component ADC_20_4_R3:
+    """R3 hub coupler symbol before the datasheet pass"""
+    trait is_atomic_part<manufacturer="Mini-Circuits", partnumber="ADC-20-4+", footprint="MiniCircuits_CD542.kicad_mod", symbol="ADC_20_4_R3.kicad_sym">
+    trait has_designator_prefix<prefix="CP">
+    signal IN ~ pin 1
+    signal GND ~ pin 2
+    signal CPL ~ pin 3
+    signal GND2 ~ pin 4
+    signal TERM ~ pin 5
+    signal OUT ~ pin 6

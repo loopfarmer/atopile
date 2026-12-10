@@ -1,0 +1,29 @@
+# Pin names from the R2 component (parts/TPS62933F.ato). vref 0.8 V matches the R2 dividers
+# (34.8k/10k -> ADC_PREREG_3V58); VIN range and current from TI's TPS62933 summary. Verify.
+schema: atopile.part-profile/1
+mpn: TPS62933FDRLR
+manufacturer: Texas Instruments
+orderables: [TPS62933FDRLR]
+datasheet: {doc: "TI TPS62933 datasheet", url: "https://www.ti.com/lit/ds/symlink/tps62933.pdf"}
+status: draft
+package: {case: SOT-583 (DRL) 8-pin, pads: ["1", "2", "3", "4", "5", "6", "7", "8"]}
+pins:
+  "1": {name: RT, role: analog}
+  "2": {name: EN, role: enable}
+  "3": {name: VIN, role: power_in}
+  "4": {name: GND, role: gnd}
+  "5": {name: SW, role: switch}
+  "6": {name: BST, role: analog}
+  "7": {name: SS, role: analog}
+  "8": {name: FB, role: feedback}
+regulator:
+  type: buck
+  vin: VIN
+  sw: SW
+  fb: FB
+  en: EN
+  vref_v: 0.8
+  vin_range_v: [3.8, 30]
+  iout_max_a: 3.0
+  efficiency: 0.85
+  cite: "features (3.8 V to 30 V input, 3 A)"
