@@ -83,7 +83,7 @@ All of these rely on the typed standard library: `ElectricPower` with a voltage 
 | Pin that must be NC is connected (profile `nc`, or names NC/DNC/NU) | `pin.must_be_nc` | ✓ |
 | Ground pin not on a ground net | `pin.gnd_not_grounded` | ✓ |
 | Enable, feedback, RF or supply pin tied to ground | `pin.role_grounded` | ✓ |
-| Unconnected pin; error for required roles (power, enable, feedback, RF, input), warning otherwise | `pin.floating` | ✓ |
+| Unconnected pin; error for required roles (power, enable, feedback, RF, input), warning otherwise; skipped where the profile marks the pin `float_ok` (e.g. EN with an internal pull-up) | `pin.floating` | ✓ |
 | Cross-pin datasheet rules: divider, resistor to X with an ohm window, same net, not net, series cap, pull-up | `rule.*` | ✓ |
 | Driver contention (two outputs on one net), undriven inputs, open-drain without pull-up in general | — | ✗ needs output/input roles on more profiles; the engine is ready |
 | Logic-level compatibility (1.8 V I/O driving 3.3 V I/O) | — | ✗ needs `io_voltage` per pin group, then the same rail resolution |

@@ -1,0 +1,31 @@
+# TPS62813-Q1, RWY (VQFN-HR 9-pin, 3 x 2 mm). Checked against TI SLVSDU1K (rev. K, Jul 2025):
+# pin functions (table 5-1), VIN 2.75-6 V, VFB 0.6 V (adjustable versions), 3 A device option.
+schema: atopile.part-profile/1
+mpn: TPS62813QWRWYRQ1
+manufacturer: Texas Instruments
+orderables: [TPS62813QWRWYRQ1]
+datasheet: {doc: "TI SLVSDU1K TPS6281x-Q1", url: "https://www.ti.com/lit/ds/symlink/tps62813-q1.pdf"}
+status: draft
+package: {case: VQFN-HR (RWY) 9-pin 3 x 2 mm, pads: ["1", "2", "3", "4", "5", "6", "7", "8", "9"]}
+pins:
+  "1": {name: MODE, aliases: [MODE/SYNC, MODE_SYNC], role: required, cite: "pin functions: MODE/SYNC, do not leave unconnected"}
+  "2": {name: VIN, role: power_in}
+  "3": {name: SW, role: switch}
+  "4": {name: GND, role: gnd}
+  "5": {name: FB, role: feedback}
+  "6": {name: SS, aliases: [SS/TR, SS_TR], role: analog}
+  "7": {name: COMP, aliases: [COMP/FSET, COMP_FSET], role: required, cite: "pin functions: COMP/FSET, tie to GND or VIN for 2.25 MHz; do not leave unconnected"}
+  "8": {name: EN, role: enable, cite: "pin functions: EN, do not leave unconnected"}
+  "9": {name: PG, role: power_good, float_ok: true, cite: "pin functions: PG may be left open or tied to GND"}
+regulator:
+  type: buck
+  vin: VIN
+  sw: SW
+  fb: FB
+  en: EN
+  pg: PG
+  vref_v: 0.6
+  vin_range_v: [2.75, 6]
+  iout_max_a: 3.0
+  efficiency: 0.85
+  cite: "SLVSDU1K features, device options and electrical characteristics (VIN 2.75-6 V, VFB 0.6 V, 3 A)"

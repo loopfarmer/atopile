@@ -489,6 +489,12 @@ def _supervisors(ctx: Ctx):
     return out
 
 
+def _en_float_ok(reg: Reg) -> bool:
+    name = reg.spec.get("en")
+    pins = reg.prof.pins_named(name) if name else []
+    return bool(pins) and all(p.float_ok for p in pins)
+
+
 def check_sequencing(ctx: Ctx, regs: dict[str, Reg]) -> None:
     sups = _supervisors(ctx)
     pg_nets = {r.pg: r for r in regs.values() if r.pg}
@@ -522,7 +528,13 @@ def check_sequencing(ctx: Ctx, regs: dict[str, Reg]) -> None:
                 net=reg.pg,
                 cite=cite,
             )
-        if en is None:
+        en_open = en is None or not [
+            a for a, _ in ctx.design.nets[en].pins if a != addr
+        ]
+        if en_open and _en_float_ok(reg):
+            # Datasheet: an open EN enables the part, so it starts with its input.
+            describe[addr] = "EN open (enabled by internal pull-up)"
+        elif en is None:
             describe[addr] = "EN unconnected"
         elif en in ctx.rails or en == reg.vin:
             describe[addr] = f"EN tied to rail {en} (starts with its input)"

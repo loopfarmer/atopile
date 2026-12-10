@@ -75,6 +75,8 @@ class PinSpec:
     role: str = ""
     cite: str | None = None
     voltage: dict[str, float] | None = None
+    # Datasheet allows leaving the pin open (e.g. EN with an internal pull-up).
+    float_ok: bool = False
 
 
 @dataclass
@@ -169,6 +171,7 @@ def _load_one(path: Path) -> list[Profile]:
                 role=role,
                 cite=spec.get("cite"),
                 voltage=spec.get("voltage"),
+                float_ok=bool(spec.get("float_ok", False)),
             )
         out.append(prof)
     return out

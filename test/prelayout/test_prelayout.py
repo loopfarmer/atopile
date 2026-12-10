@@ -505,6 +505,25 @@ def test_sequence_order_error_and_fix():
     assert "u_a" in good.report.stats["enable_topology"]
 
 
+def test_enable_may_float_when_datasheet_allows():
+    import copy
+
+    d = power_design(sequenced=False)
+    d.nets["VIN_3V3"].pins.remove(("u_a", "2"))
+    d.parts["u_a"].pins["2"].net = None
+    strict = run(d, [LDO, LOAD])
+    assert ("pin.floating", "u_a", "2") in {
+        (f.check, f.part, f.pin) for f in strict.report.findings
+    }
+    lenient = copy.deepcopy(LDO)
+    lenient["pins"]["2"] = {**lenient["pins"]["2"], "float_ok": True}
+    ok = run(d, [lenient, LOAD])
+    assert ("pin.floating", "u_a", "2") not in {
+        (f.check, f.part, f.pin) for f in ok.report.findings
+    }
+    assert "internal pull-up" in ok.report.stats["enable_topology"]["u_a"]
+
+
 def test_supervisor_gates():
     d = power_design(sequenced=False)
     sup = {

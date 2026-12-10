@@ -327,6 +327,8 @@ def check_pin_roles(ctx: Ctx) -> None:
                 )
                 continue
             if floating:
+                if spec and spec.float_ok:
+                    continue  # the datasheet allows leaving it open
                 sev = _floating_severity(role) if role else S.WARNING
                 if sev is None:
                     continue

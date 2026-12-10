@@ -35,4 +35,3 @@ layout_intent:
   via_in_pad: {signal: false}
 waive:
   - {check: footprint.pad_without_pin, part: fmc, note: "unused VITA 57.1 HPC pins are left open by design"}
-  - {check: pin.floating, pin: "1", part: "*buck.reg", note: "TPS62933F RT left open on purpose (default switching frequency); confirm in the datasheet"}

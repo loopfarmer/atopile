@@ -7,34 +7,34 @@ Run 2026-12-09 on branch `feature/prelayout-checks`.
 The source is pcl `boards/uhf/uhf_fmc_digitizer`, build `uhf_fmc_clocked`: 199 parts, 179 nets. The overlay files in `digitizer-overlay/` were copied next to its `ato.yaml`:
 
 - `prelayout.yaml`: rails, loads, net classes, house selection and R3 layout intent;
-- four part profiles, for the ADS54J66, TPS62933F, TPS7A53 and TPS3808G01.
+- five part profiles, for the ADS54J66, TPS62933F, TPS62813-Q1, TPS7A53 and TPS3808G01.
 
-Nothing was changed in `~/pcl`; the copy lives in scratch.
+The overlay, the missing footprint and the power fixes below are now in `~/pcl` (uncommitted there).
 
 ```bash
 ~/atopile/scripts/ato-local build -b uhf_fmc_clocked -t prelayout -x default
 ```
 
-The run takes about 0.5 s and reports **9 errors, 47 warnings, 6 waived**.
+The first run took about 0.5 s and reported **9 errors, 47 warnings, 6 waived**:
 
-| Finding | What it means | Found in the review? |
+| Finding | What it meant | Outcome |
 |---|---|---|
-| `footprint.missing` | The TPS3808 supervisor names `SOT-23-6.kicad_mod`, which is not in `parts/`. Today this surfaces only as a `load-pcb` traceback. | no (the build crashed first) |
-| `pin.floating` ×4 | EN is unconnected on the avdd_high, avdd_low, iovdd and timing TPS62933 bucks. The datasheet says EN must not float. | no |
-| `power.voltage_range` ×3 | The dvdd, iovdd and timing bucks are fed from the 3.3 V FMC rail. The TPS62933 needs a VIN of at least 3.8 V. | no |
-| `power.vout_above_vin` | The timing buck's divider sets 3.94 V from a 3.3 V input, which a step-down converter cannot produce. | no |
+| `footprint.missing` | The TPS3808 supervisor names `SOT-23-6.kicad_mod`, which was not in `parts/`. Before, this surfaced only as a `load-pcb` traceback. | Real. Fixed by adding the board's own R2 SOT-23-6 land. |
+| `pin.floating` ×4 | EN was unconnected on the avdd_high, avdd_low, iovdd and timing TPS62933 bucks. | False positive: the TPS62933 datasheet says a floating EN enables the part through an internal pull-up. The profile now marks EN (and RT) `float_ok`, and sequencing reports "EN open (enabled by internal pull-up)". |
+| `power.voltage_range` ×3 | The dvdd, iovdd and timing bucks were TPS62933s (VIN at least 3.8 V) fed from the 3.3 V FMC rail. | Real. The `.ato` had drifted from the laid-out R2 board, which uses TPS62813-Q1 (2.75-6 V) on 3P3V. |
+| `power.vout_above_vin` | The timing buck was set to 3.94 V from a 3.3 V input. | Real. On the R2 board the clock LDO runs from the 3.58 V ADC pre-regulator, with no separate buck. |
+
+After the fixes in the pcl sources, the run reports **0 errors, 47 warnings, 1 waived**. The FMC 12 V draw is 0.82 A of 1 A, and 3P3V is 1.18 A of 3 A.
 
 The warnings fall into three groups:
 
-- **Unconnected ADS54J66 inputs and pins:** channels A–D and PDN. These are real decisions to record as waivers or to tie off.
+- **Unconnected ADS54J66 inputs and pins:** channels A-D and PDN. These are real decisions to record as waivers or to tie off.
 - **Unused LMK outputs, and LDO power-good pins left floating.**
 - **`bom.no_profile` ×4:** the FMC connector, LMK, OPA388 and VCXO have no profile.
 
-The power budget resolved every rail voltage from the feedback dividers. Both the 12 V and the 3P3V FMC rails come in under their budget. The report also lists the per-rail IPC-2221 copper widths, and 20 diff pairs exported with their classes.
-
 The full report and the `layout-constraints.json` are in the session notes folder, not in this repo, because they contain fab-house limits.
 
-All of these are R2-design errors that the R2 board carried into layout. The R3 boards are hand-written Python builders, so this run cannot cover them directly. Section 2 covers R3 through a fixture instead.
+The R3 boards are hand-written Python builders, so this run cannot cover them directly. Section 2 covers R3 through a fixture instead.
 
 ## 2. The R3 review, rebuilt as `.ato`
 
