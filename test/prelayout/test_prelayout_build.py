@@ -40,8 +40,6 @@ def built(tmp_path_factory) -> dict[str, dict]:
                 build,
                 "-t",
                 "prelayout",
-                "-x",
-                "default",
             ],
             cwd=proj,
             env=env,

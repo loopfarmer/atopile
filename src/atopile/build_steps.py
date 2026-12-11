@@ -154,6 +154,8 @@ def _run_stage_ticker(
 
 class Tags(StrEnum):
     REQUIRES_KICAD = "requires_kicad"
+    # Can run without the `default` target, when it is the only one asked for.
+    STANDALONE = "standalone"
 
 
 @contextlib.contextmanager

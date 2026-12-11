@@ -256,10 +256,20 @@ def check_supply_ranges(ctx: Ctx, regs: dict[str, Reg]) -> None:
             vin = ctx.rails.get(reg.vin, {}).get("voltage")
             vout = ctx.rails.get(reg.out, {}).get("voltage")
             drop = reg.spec.get("dropout_v")
+            if drop is None and vin is not None and vout is not None:
+                ctx.emit(
+                    "power.dropout_unknown",
+                    S.INFO,
+                    f"headroom {vin - vout:.3f} V ({reg.vin} -> {reg.out}) is "
+                    f"unchecked: the {reg.prof.name} profile has no dropout_v",
+                    part=addr,
+                    net=reg.out,
+                )
             if (
                 vin is not None
                 and vout is not None
                 and drop is not None
+                and reg.spec.get("dropout_at_a") is None  # load-scaled: check_budget
                 and vin - vout < float(drop)
             ):
                 ctx.emit(
@@ -356,6 +366,85 @@ def _ipc2221_width_mm(
     return area_mil2 / thick_mil * 0.0254
 
 
+def _check_scaled_dropout(ctx: Ctx, reg: Reg, net: str, iout: float) -> None:
+    """LDO dropout given at a test current (`dropout_v` at `dropout_at_a`), scaled
+    linearly to the rail's load, as for a pass FET in its resistive region."""
+    at = reg.spec.get("dropout_at_a")
+    drop = reg.spec.get("dropout_v")
+    if reg.kind != "ldo" or at is None or drop is None:
+        return
+    vin = ctx.rails.get(reg.vin or "", {}).get("voltage")
+    vout = ctx.rails.get(net, {}).get("voltage")
+    if vin is None or vout is None:
+        return
+    need = float(drop) * min(1.0, iout / float(at))
+    head = vin - vout
+    ctx.rails[net]["dropout_margin_v"] = round(head - need, 3)
+    if head < need:
+        sev = S.ERROR
+    elif head < need + 0.05:
+        sev = S.WARNING
+    else:
+        return
+    ctx.emit(
+        "power.dropout",
+        sev,
+        f"headroom {head:.3f} V ({reg.vin} {vin:.3f} V -> {vout:.3f} V) against "
+        f"{need:.3f} V dropout at {iout:.3f} A ({drop} V at {at:g} A, scaled)",
+        part=reg.addr,
+        net=net,
+        cite=reg.prof.cite(reg.spec.get("cite")),
+    )
+
+
+def _check_thermal(ctx: Ctx, reg: Reg, net: str, iout: float, board: dict) -> None:
+    """Junction temperature from the regulator's loss and the profile's theta-JA."""
+    vin = ctx.rails.get(reg.vin or "", {}).get("voltage")
+    vout = ctx.rails.get(net, {}).get("voltage")
+    if vin is None or vout is None:
+        return
+    if reg.kind == "ldo":
+        loss = max(vin - vout, 0.0) * iout
+        basis = f"({vin:.2f} - {vout:.2f}) V x {iout:.3f} A"
+    else:
+        eff = float(reg.spec.get("efficiency", 0.85))
+        loss = vout * iout * (1 / eff - 1)
+        basis = f"{vout:.2f} V x {iout:.3f} A x (1/{eff:g} - 1)"
+    ctx.rails[net]["dissipation_w"] = round(loss, 3)
+    theta = reg.spec.get("theta_ja_c_per_w")
+    if theta is None:
+        if loss > 0.5:
+            ctx.emit(
+                "power.thermal_unknown",
+                S.INFO,
+                f"{reg.prof.name} dissipates {loss:.2f} W ({basis}); its profile has "
+                "no theta_ja_c_per_w, so the junction temperature is unchecked",
+                part=reg.addr,
+                net=net,
+            )
+        return
+    ambient = float(board.get("ambient_c", 60.0))
+    tj_max = float(reg.spec.get("tj_max_c", 125.0))
+    tj = ambient + loss * float(theta)
+    ctx.rails[net]["tj_c"] = round(tj, 1)
+    if tj > tj_max:
+        sev = S.ERROR
+    elif tj > tj_max - 15:
+        sev = S.WARNING
+    else:
+        return
+    ctx.emit(
+        "power.thermal",
+        sev,
+        f"{reg.prof.name} junction reaches {tj:.0f} C ({loss:.2f} W x {theta:g} C/W "
+        f"+ {ambient:g} C ambient; limit {tj_max:g} C)",
+        part=reg.addr,
+        net=net,
+        cite=reg.prof.cite(reg.spec.get("cite")),
+        hint="spread copper under the thermal pad, lower the input, or split the load",
+    )
+
+
 def check_budget(ctx: Ctx, regs: dict[str, Reg]) -> None:
     loads: dict[str, float] = {}
     missing: list[str] = []
@@ -439,6 +528,9 @@ def check_budget(ctx: Ctx, regs: dict[str, Reg]) -> None:
                     part=reg.addr,
                     net=net,
                 )
+        if reg is not None and i > 0:
+            _check_thermal(ctx, reg, net, i, board)
+            _check_scaled_dropout(ctx, reg, net, i)
         if rail.get("budget_a") is not None and i > rail["budget_a"]:
             ctx.emit(
                 "power.budget",

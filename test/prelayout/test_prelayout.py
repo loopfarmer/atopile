@@ -485,6 +485,33 @@ def test_budget_output_cap_and_width():
     assert ctx.rails["VIN_3V3"]["current_a"] == pytest.approx(1.7)
 
 
+def test_ldo_thermal_and_dropout():
+    d = power_design(sequenced=True)
+    load = dict(LOAD)
+    load["supplies"] = [dict(LOAD["supplies"][0], current_a=1.5), LOAD["supplies"][1]]
+    c = {"rails": {"VIN_3V3": {"voltage": 3.3, "source": "external"}}}
+    plain = run(d, [LDO, load], c)
+    assert "power.dropout_unknown" in ids(plain)
+    assert "power.thermal_unknown" in ids(plain)  # 1.5 V x 1.5 A = 2.25 W
+    assert plain.rails["AVDD_1V8"]["dissipation_w"] == pytest.approx(2.25, abs=0.05)
+
+    hot = {**LDO, "regulator": {**LDO["regulator"], "theta_ja_c_per_w": 50}}
+    ctx = run(d, [hot, load], c)
+    assert "power.thermal" in ids(ctx)  # 60 C + 2.25 W x 50 C/W > 125 C
+    assert ctx.rails["AVDD_1V8"]["tj_c"] > 125
+
+    tight = {**LDO, "regulator": {**LDO["regulator"], "dropout_v": 1.6}}
+    assert "power.dropout" in ids(run(d, [tight, load], c))
+    # 1.6 V at 3 A scales to 0.8 V at 1.5 A: 1.5 V headroom is enough
+    scaled = {
+        **LDO,
+        "regulator": {**LDO["regulator"], "dropout_v": 1.6, "dropout_at_a": 3.0},
+    }
+    ok = run(d, [scaled, load], c)
+    assert "power.dropout" not in ids(ok)
+    assert ok.rails["AVDD_1V8"]["dropout_margin_v"] == pytest.approx(0.7, abs=0.01)
+
+
 def test_decoupling_missing():
     d = power_design(sequenced=True)
     del d.parts["c_avdd"]

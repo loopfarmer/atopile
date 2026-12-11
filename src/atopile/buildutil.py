@@ -115,9 +115,15 @@ def run_build_targets(ctx: BuildStepContext) -> None:
         os.environ.get("ATO_EXCLUDE_TARGET"),
         os.environ.get("ATO_TARGET"),
     )
-    targets = ({build_steps.generate_default.name} | set(config.build.targets)) - set(
-        config.build.exclude_targets
+    requested = set(config.build.targets)
+    # `default` always runs, unless only standalone targets were asked for.
+    standalone = bool(requested) and all(
+        build_steps.Tags.STANDALONE
+        in getattr(build_steps.muster.targets.get(t), "tags", set())
+        for t in requested
     )
+    base = set() if standalone else {build_steps.generate_default.name}
+    targets = (base | requested) - set(config.build.exclude_targets)
     logger.info("Resolved build targets: %s", sorted(targets))
 
     # Count targets from DAG without materializing the generator

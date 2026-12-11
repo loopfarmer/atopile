@@ -41,7 +41,7 @@ All of these rely on the typed standard library: `ElectricPower` with a voltage 
 ```
 
 - **Target.** The `prelayout` build target (`src/atopile/prelayout/build_step.py`) runs right after `post-instantiation-design-check` and before `load-pcb`. That means it still runs when a footprint is missing.
-  - `ato build -b <build> -t prelayout -x default` runs it alone, in under a second on a 200-part board.
+  - `ato build -b <build> -t prelayout` runs it alone, in under a second on a 200-part board.
   - Listing `prelayout` in a build's `targets:` runs it with every build.
 - **Extraction** (`extract.py`). Each `is_atomic_part` becomes a `Part`. Its pins come from the `pin N` leads (their pad regex), and each pin's names come from the component's own `signal X ~ pin N` lines, which are direct edges only.
   - Nets are the connectivity of those leads.
@@ -206,5 +206,4 @@ It writes the same outputs and exits 1 when there are errors. A starting `prelay
    - Profiles could become a trait (`has_part_profile`), so the checks sit in `implements_design_check`.
    - The extractor already works on any `is_atomic_part`.
 3. **Logic levels, driver contention, ramp and thermal:** see the ✗ rows above.
-4. **Running alone.** `-t prelayout` needs `-x default` to run on its own, because atopile always adds `default`.
-5. **Net names for unnamed nets** follow the atopile hierarchy, not KiCad's final names. The layout constraints therefore carry member pins for matching. Use `override_net_name` on anything the router must recognise.
+4. **Net names for unnamed nets** follow the atopile hierarchy, not KiCad's final names. The layout constraints therefore carry member pins for matching. Use `override_net_name` on anything the router must recognise.

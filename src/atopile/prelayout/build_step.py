@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 
-from atopile.build_steps import muster, post_instantiation_design_check
+from atopile.build_steps import Tags, muster, post_instantiation_design_check
 from atopile.buildutil import BuildStepContext
 from atopile.config import config
 
@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
     description="Pre-layout checks and layout constraints",
     dependencies=[post_instantiation_design_check],
     produces_artifact=True,
+    tags={Tags.STANDALONE},
 )
 def prelayout_step(ctx: BuildStepContext) -> None:
     from atopile.prelayout.runner import run_for_build
