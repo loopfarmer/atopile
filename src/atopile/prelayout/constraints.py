@@ -44,6 +44,11 @@ FILENAME = "prelayout.yaml"
 _DEFAULT_GND = re.compile(r"(^|[._])(A|D|P|S|CHASSIS_)?(GND|VSS|GROUND)(\d*)$", re.I)
 
 
+def merge(a: dict, b: dict) -> dict:
+    """Deep-merge b over a (dicts merge, everything else replaces)."""
+    return _merge(a, b)
+
+
 def _merge(a: dict, b: dict) -> dict:
     out = dict(a)
     for k, v in b.items():

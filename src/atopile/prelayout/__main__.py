@@ -3,6 +3,8 @@
     python -m atopile.prelayout DESIGN.json --project DIR [--build NAME] [--out BASE]
 
 DIR holds prelayout.yaml and parts/profiles (as for `ato build -t prelayout`).
+A "constraints" object in DESIGN.json is merged over prelayout.yaml, so a board
+script can pass the geometry it actually uses (e.g. `layout_intent`).
 Writes BASE.prelayout.{json,txt} and BASE.layout-constraints.json and exits 1
 when there are errors (or warnings, with `fail_on: warning`).
 """
@@ -14,7 +16,7 @@ import json
 import sys
 from pathlib import Path
 
-from atopile.prelayout.constraints import Constraints
+from atopile.prelayout.constraints import Constraints, merge
 from atopile.prelayout.model import design_from_dict
 from atopile.prelayout.report import Severity
 from atopile.prelayout.runner import run_checks, write_outputs
@@ -39,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     design.name = design.name or args.design.stem
     c = Constraints.load(args.project.resolve(), args.build)
+    if isinstance(data.get("constraints"), dict):
+        c.raw = merge(c.raw, data["constraints"])
     ctx = run_checks(design, c)
     out = args.out or args.design.with_suffix("")
     paths = write_outputs(ctx, out)

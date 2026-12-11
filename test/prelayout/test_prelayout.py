@@ -756,6 +756,24 @@ def test_layout_constraints_export():
     assert out["house"]["selector"] == "examplefab/std/class2"
 
 
+def test_partial_profile_and_unnamed_pins():
+    """Board-script netlists carry pad numbers only; profiles may list some pins."""
+    prof = {
+        "mpn": "PART9",
+        "package": {"pads": [str(i) for i in range(1, 10)]},
+        "pins": {"1": {"name": "VIN", "role": "power_in"}},
+    }
+    d = Design(name="t")
+    part(d, "u", "PART9", "U", {1: "", 2: "", 10: ""})
+    for pin in d.parts["u"].pins.values():
+        pin.names = []
+    d.connect("P3V3", ("u", "1"))
+    hits = {(f.check, f.pin) for f in run(d, [prof]).report.findings}
+    assert ("pinmap.unknown_pin", "2") not in hits  # pad 2 exists, just undescribed
+    assert ("pinmap.unknown_pin", "10") in hits  # not a pad of the package
+    assert not any(c == "pinmap.name_mismatch" for c, _ in hits)
+
+
 def test_cli_on_builder_netlist(tmp_path):
     from atopile.prelayout.__main__ import main
 
@@ -797,4 +815,11 @@ def test_cli_on_builder_netlist(tmp_path):
     checks = {x["check"] for x in rep["findings"]}
     assert rc == 1  # errors present: FB floating, PG grounded is a warning
     assert {"pin.floating", "seq.pg_grounded"} <= checks
+
+    # geometry passed by the board script lands in the constraints it checks with
+    netlist["constraints"] = {"layout_intent": {"min_space_mm": 0.09}}
+    f.write_text(json.dumps(netlist))
+    main([str(f), "--project", str(tmp_path)])
+    lc = json.loads((tmp_path / "net.layout-constraints.json").read_text())
+    assert lc["layout_intent"]["min_space_mm"] == 0.09
     assert (tmp_path / "net.layout-constraints.json").exists()

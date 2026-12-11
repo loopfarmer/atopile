@@ -220,6 +220,9 @@ def check_pinmap(ctx: Ctx) -> None:
             continue
         for num, pin in sorted(part.pins.items(), key=lambda t: _natkey(t[0])):
             spec = prof.pins.get(num)
+            pads = (prof.raw.get("package") or {}).get("pads")
+            if spec is None and pads and str(num) in {str(x) for x in pads}:
+                continue  # a real pad the (partial) profile doesn't describe
             if spec is None:
                 ctx.emit(
                     "pinmap.unknown_pin",
