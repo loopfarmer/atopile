@@ -2,9 +2,9 @@
 import is_atomic_part
 import has_designator_prefix
 
-component ADC3669_R3:
+component ADC3669_Faulty:
     """Fixture subset: supplies and channel A only"""
-    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="ADC3669IRTDR", footprint="TI_RTD0064B_subset.kicad_mod", symbol="ADC3669_R3.kicad_sym">
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="ADC3669IRTDR", footprint="TI_RTD0064B_subset.kicad_mod", symbol="ADC3669_Faulty.kicad_sym">
     trait has_designator_prefix<prefix="U">
     signal GND_1 ~ pin 1
     signal DVDD12_2 ~ pin 2

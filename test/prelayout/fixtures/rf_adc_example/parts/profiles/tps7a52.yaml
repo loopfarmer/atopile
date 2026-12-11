@@ -3,7 +3,7 @@ mpn: TPS7A5201RPS*
 manufacturer: Texas Instruments
 orderables: [TPS7A5201RPSR]
 datasheet: {doc: "TI SBVS295A (TPS7A52)", url: "https://www.ti.com/lit/ds/symlink/tps7a52.pdf"}
-status: draft   # pin table and orderables as quoted in the 2026-12-09 review fix pass
+status: draft   # pin table and orderables as used by this fixture
 package: {case: RPS 12-pin VQFN-HR, pads: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]}
 pins:
   "1": {name: IN_1, role: power_in}

@@ -3,7 +3,7 @@ mpn: ADC3669IRTD*
 manufacturer: Texas Instruments
 orderables: [ADC3669IRTDT]
 datasheet: {doc: "TI SBASAL3B (ADC3669)", url: "https://www.ti.com/lit/ds/symlink/adc3669.pdf"}
-status: draft   # supply/ground pins from the R3 builder; INAP/INAM numbers are fixture placeholders
+status: draft   # supply/ground pins only; INAP/INAM numbers are fixture placeholders
 pins:
   "1": {name: GND_1, role: gnd}
   "16": {name: GND_16, role: gnd}

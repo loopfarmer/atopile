@@ -1,6 +1,6 @@
-"""End to end: compile the review_r3 fixture with `ato build -t prelayout` and
-check that the 2026-12-09 review findings are reported for the "before" design
-and gone in the "after" design."""
+"""End to end: compile the rf_adc_example fixture with `ato build -t prelayout` and
+check that each seeded fault is reported for the "before" design and gone in the
+"after" design."""
 
 from __future__ import annotations
 
@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-FIXTURE = Path(__file__).parent / "fixtures" / "review_r3"
+FIXTURE = Path(__file__).parent / "fixtures" / "rf_adc_example"
 REPO = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
 def built(tmp_path_factory) -> dict[str, dict]:
-    proj = tmp_path_factory.mktemp("review_r3") / "proj"
+    proj = tmp_path_factory.mktemp("rf_adc_example") / "proj"
     shutil.copytree(FIXTURE, proj)
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(
@@ -65,8 +65,8 @@ def _hits(report) -> set[tuple[str, str | None, str | None]]:
     return {(f["check"], f["part"], f["pin"]) for f in report["findings"]}
 
 
-# (review finding, check id, part, pin)
-REVIEW = [
+# (seeded fault, check id, part, pin)
+FAULTS = [
     ("DB1627 footprint mirrored", "footprint.land", "t1", None),
     ("TCM2-33WX+ fed on pin 3", "pinmap.name_mismatch", "t1", "3"),
     ("TCM2-33WX+ primary dot is pin 6", "pinmap.name_mismatch", "t1", "6"),
@@ -83,21 +83,21 @@ REVIEW = [
 ]
 
 
-@pytest.mark.parametrize("what,check,part,pin", REVIEW, ids=[r[0] for r in REVIEW])
-def test_before_reports_review_finding(built, what, check, part, pin):
+@pytest.mark.parametrize("what,check,part,pin", FAULTS, ids=[r[0] for r in FAULTS])
+def test_before_reports_fault(built, what, check, part, pin):
     assert (check, part, pin) in _hits(built["before"]["report"])
 
 
 @pytest.mark.parametrize(
-    "what,check,part,pin", REVIEW[:-1], ids=[r[0] for r in REVIEW[:-1]]
+    "what,check,part,pin", FAULTS[:-1], ids=[r[0] for r in FAULTS[:-1]]
 )
 def test_after_fix_is_clean(built, what, check, part, pin):
     assert (check, part, pin) not in _hits(built["after"]["report"])
 
 
-def test_still_open_after_fix_pass(built):
+def test_still_open_after_fixes(built):
     hits = _hits(built["after"]["report"])
-    # Zone-4 rejection is still open in R3, and U7/U8 PG are still grounded.
+    # Left open on purpose: no zone-4 anti-alias filter, and u7/u8 PG grounded.
     assert ("rf.alias_rejection", None, None) in hits
     assert ("seq.pg_grounded", "u7", None) in hits
     assert built["after"]["report"]["summary"]["error"] == 1

@@ -1,5 +1,5 @@
 schema: atopile.prelayout/1
-# Reconstruction of review findings: report, don't fail the build.
+# Example design with known faults: report, don't fail the build.
 fail_on: never
 board: {layers: 12, thickness_mm: 1.6, stackup_confirmed: false, copper_oz: {outer: 1, inner: 0.5}}
 rails:
@@ -13,8 +13,8 @@ rf:
   band_mhz: [470, 608]
   sample_rate_mhz: 450
   chains:
-    # Review requirement: >= 40 dB from 675 MHz up (zone 4 folds onto the band).
-    - {name: hub_ch1, stages: [cp101, fl201], alias_rejection_db: 40, alias_bands_mhz: [[675, 900]]}
+    # Requirement: >= 40 dB from 675 MHz up (Nyquist zone 4 folds onto the band).
+    - {name: ch1, stages: [cp101, fl201], alias_rejection_db: 40, alias_bands_mhz: [[675, 900]]}
 builds:
   before:
     layout_intent:

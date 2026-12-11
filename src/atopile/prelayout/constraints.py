@@ -2,7 +2,7 @@
 
 schema: atopile.prelayout/1
 profiles: [parts/profiles]            # extra profile folders (project-relative)
-house: summit/advanced/class2         # edaloop house-rule selection
+house: examplefab/std/class2          # edaloop house-rule selection
 house_context: {copper_oz: 1}
 edaloop_src: ~/src/edaloop/src        # only if edaloop isn't importable
 board: {layers: 12, thickness_mm: 1.6, stackup_confirmed: false,

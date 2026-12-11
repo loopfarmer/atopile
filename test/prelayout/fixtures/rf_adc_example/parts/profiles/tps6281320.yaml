@@ -3,7 +3,7 @@ mpn: TPS6281320QWRWYRQ1
 manufacturer: Texas Instruments
 orderables: [TPS6281320QWRWYRQ1]
 datasheet: {doc: "TI TPS62810-Q1 family datasheet, RWY pin table", url: "https://www.ti.com/lit/ds/symlink/tps62813-q1.pdf"}
-status: draft   # pins as checked in CRITICAL_REVIEW 2026-12-03/09; vref inferred from the R3 dividers
+status: draft   # pin map as used by this fixture; vref inferred from its dividers
 package: {case: RWY 9-pin, pads: ["1", "2", "3", "4", "5", "6", "7", "8", "9"]}
 pins:
   "1": {name: MODE, role: input, aliases: [MODE_SYNC]}

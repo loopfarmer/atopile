@@ -19,15 +19,15 @@ from "parts/UFL.ato" import UFL
 from "parts/PwrIn.ato" import PwrIn
 from "parts/TPS6281320.ato" import TPS6281320
 from "parts/TPS7A9401.ato" import TPS7A9401
-from "parts/TCM2_33WX.ato" import TCM2_33WX
-from "parts/ADC_20_4.ato" import ADC_20_4
-from "parts/LFCN_630.ato" import LFCN_630
-from "parts/TPS7A5201.ato" import TPS7A5201
-from "parts/ADC3669.ato" import ADC3669
+from "parts/TCM2_33WX_Faulty.ato" import TCM2_33WX_Faulty
+from "parts/ADC_20_4_Faulty.ato" import ADC_20_4_Faulty
+from "parts/SXLP_550.ato" import SXLP_550
+from "parts/TPS7A5201_Faulty.ato" import TPS7A5201_Faulty
+from "parts/ADC3669_Faulty.ato" import ADC3669_Faulty
 
 
-module R3ReviewAfter:
-    """The same sections as fixed on 2026-12-09."""
+module ExampleBefore:
+    """An RF front end, ADC and supply block with the faults the checks should find."""
     signal gnd
     signal p3v3
     signal buck_2v15
@@ -42,9 +42,9 @@ module R3ReviewAfter:
     signal adc_in_n
     signal bal_p
     signal bal_n
-    signal rf_hub_in
-    signal rf_hub_mid
-    signal rf_hub_out
+    signal rf_in
+    signal rf_mid
+    signal rf_out
     signal rf_cpl
     gnd.override_net_name = "GND"
     p3v3.override_net_name = "P3V3_FMC"
@@ -136,9 +136,6 @@ module R3ReviewAfter:
     u4_rpg_bot = new R10K
     u4_rpg_bot.a ~ u4.FB_PG
     u4_rpg_bot.b ~ gnd
-    u4_rpg_top = new R71K5
-    u4_rpg_top.a ~ avdd_1v8
-    u4_rpg_top.b ~ u4.FB_PG
 
     u5 = new TPS7A9401
     u5.IN_1 ~ buck_2v15
@@ -163,9 +160,6 @@ module R3ReviewAfter:
     u5_rpg_bot = new R10K
     u5_rpg_bot.a ~ u5.FB_PG
     u5_rpg_bot.b ~ gnd
-    u5_rpg_top = new R44K2
-    u5_rpg_top.a ~ avdd_1v2
-    u5_rpg_top.b ~ u5.FB_PG
 
     u6 = new TPS7A9401
     u6.IN_1 ~ buck_2v15
@@ -190,34 +184,15 @@ module R3ReviewAfter:
     u6_rpg_bot = new R10K
     u6_rpg_bot.a ~ u6.FB_PG
     u6_rpg_bot.b ~ gnd
-    u6_rpg_top = new R71K5
-    u6_rpg_top.a ~ dvdd_1v8
-    u6_rpg_top.b ~ u6.FB_PG
 
-    signal seq_dvdd12_pg
-    signal seq_avdd12_pg
-    u10.PG ~ seq_dvdd12_pg
-    u5.EN_UV ~ seq_dvdd12_pg
-    r_seq1 = new R100K
-    r_seq1.a ~ buck_2v15
-    r_seq1.b ~ seq_dvdd12_pg
-    c_seq1 = new C100n
-    c_seq1.a ~ seq_dvdd12_pg
-    c_seq1.b ~ gnd
-    u5.PG ~ seq_avdd12_pg
-    u4.EN_UV ~ seq_avdd12_pg
-    u6.EN_UV ~ seq_avdd12_pg
-    r_seq2 = new R100K
-    r_seq2.a ~ buck_2v15
-    r_seq2.b ~ seq_avdd12_pg
-    u4.PG ~ seq_out_pg_a
-    u6.PG ~ seq_out_pg_a
-    signal seq_out_pg_a
-    r_seq3 = new R100K
-    r_seq3.a ~ buck_2v15
-    r_seq3.b ~ seq_out_pg_a
+    u4.EN_UV ~ buck_2v15
+    u5.EN_UV ~ buck_2v15
+    u6.EN_UV ~ buck_2v15
+    u4.PG ~ gnd
+    u5.PG ~ gnd
+    u6.PG ~ gnd
 
-    u10 = new TPS7A5201
+    u10 = new TPS7A5201_Faulty
     u10.IN_1 ~ buck_1v55
     u10.IN_2 ~ buck_1v55
     u10.EN ~ buck_1v55
@@ -227,6 +202,7 @@ module R3ReviewAfter:
     u10.GND_12 ~ gnd
     u10.OUT_10 ~ dvdd_1v2
     u10.OUT_11 ~ dvdd_1v2
+    u10.PG ~ gnd
     u10_cin = new C10u
     u10_cin.a ~ buck_1v55
     u10_cin.b ~ gnd
@@ -239,9 +215,6 @@ module R3ReviewAfter:
     u10_cout = new C10u
     u10_cout.a ~ dvdd_1v2
     u10_cout.b ~ gnd
-    u10_cout_bulk = new C47u
-    u10_cout_bulk.a ~ dvdd_1v2
-    u10_cout_bulk.b ~ gnd
     u10_rtop = new R4K99
     u10_rtop.a ~ dvdd_1v2
     u10_rtop.b ~ u10.FB
@@ -249,7 +222,7 @@ module R3ReviewAfter:
     u10_rbot.a ~ u10.FB
     u10_rbot.b ~ gnd
 
-    u1 = new ADC3669
+    u1 = new ADC3669_Faulty
     u1.GND_1 ~ gnd
     u1.GND_16 ~ gnd
     u1.GND_23 ~ gnd
@@ -288,12 +261,11 @@ module R3ReviewAfter:
     c_dcblk = new C100n
     c_dcblk.a ~ j_rf.SIG
     c_dcblk.b ~ rf_bal_in
-    t1 = new TCM2_33WX
-    t1.PRIMARY_DOT ~ rf_bal_in
-    t1.PRIMARY ~ gnd
-    t1.GND ~ gnd
-    t1.SECONDARY ~ bal_p
-    t1.SECONDARY_DOT ~ bal_n
+    t1 = new TCM2_33WX_Faulty
+    t1.PRI_DOT ~ rf_bal_in
+    t1.PRI ~ gnd
+    t1.SEC_DOT ~ bal_p
+    t1.SEC ~ bal_n
     c_inp = new C100n
     c_inp.a ~ bal_p
     c_inp.b ~ adc_in_p
@@ -301,28 +273,33 @@ module R3ReviewAfter:
     c_inn.a ~ bal_n
     c_inn.b ~ adc_in_n
 
-    j_hub_in = new UFL
-    j_hub_in.GND ~ gnd
-    j_hub_in.GND2 ~ gnd
-    j_hub_in.SIG ~ rf_hub_in
-    j_hub_out = new UFL
-    j_hub_out.GND ~ gnd
-    j_hub_out.GND2 ~ gnd
-    j_hub_out.SIG ~ rf_hub_out
+    j_rf_in = new UFL
+    j_rf_in.GND ~ gnd
+    j_rf_in.GND2 ~ gnd
+    j_rf_in.SIG ~ rf_in
+    j_rf_out = new UFL
+    j_rf_out.GND ~ gnd
+    j_rf_out.GND2 ~ gnd
+    j_rf_out.SIG ~ rf_out
     j_cal = new UFL
     j_cal.GND ~ gnd
     j_cal.GND2 ~ gnd
     j_cal.SIG ~ rf_cpl
-    cp101 = new ADC_20_4
-    cp101.INPUT ~ rf_hub_in
-    cp101.OUTPUT ~ rf_hub_mid
-    cp101.COUPLED ~ rf_cpl
+    cp101 = new ADC_20_4_Faulty
+    cp101.IN ~ rf_in
+    cp101.OUT ~ rf_mid
+    cp101.CPL ~ rf_cpl
     cp101.GND ~ gnd
+    cp101.GND2 ~ gnd
     r_iso = new R49R9
-    r_iso.a ~ cp101.TERM_50R
+    r_iso.a ~ cp101.TERM
     r_iso.b ~ gnd
-    fl201 = new LFCN_630
-    fl201.RF_IN ~ rf_hub_mid
-    fl201.RF_OUT ~ rf_hub_out
+    fl201 = new SXLP_550
+    fl201.IN ~ rf_mid
+    fl201.OUT ~ rf_out
     fl201.GND_2 ~ gnd
+    fl201.GND_3 ~ gnd
     fl201.GND_4 ~ gnd
+    fl201.GND_5 ~ gnd
+    fl201.GND_6 ~ gnd
+    fl201.GND_7 ~ gnd

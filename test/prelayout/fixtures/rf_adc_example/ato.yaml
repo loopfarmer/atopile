@@ -4,8 +4,8 @@ paths:
   layout: ./layout
 builds:
   before:
-    entry: before.ato:R3ReviewBefore
+    entry: before.ato:ExampleBefore
     exclude_targets: [datasheets]
   after:
-    entry: after.ato:R3ReviewAfter
+    entry: after.ato:ExampleAfter
     exclude_targets: [datasheets]

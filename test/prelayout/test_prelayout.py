@@ -312,7 +312,7 @@ def balun_design(names: dict, wiring: dict) -> Design:
 
 
 def test_balun_wrong_pinout_is_caught():
-    # As on R3 before the datasheet pass: input on pin 3, pin 5 open.
+    # Faulty wiring: input on pin 3, pin 5 open.
     d = balun_design(
         {1: "NC", 2: "PRI", 3: "PRI_DOT", 4: "SEC", 5: "CT", 6: "SEC_DOT"},
         {2: "GND", 3: "RF", 4: "ON", 6: "OP"},

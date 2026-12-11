@@ -3,7 +3,7 @@ mpn: TPS7A9401DSCR
 manufacturer: Texas Instruments
 orderables: [TPS7A9401DSCR, TPS7A9401DSCT]
 datasheet: {doc: "TI SBVS336C (TPS7A94)", url: "https://www.ti.com/lit/ds/symlink/tps7a94.pdf"}
-status: draft   # pin map from the R3 builder as checked by the 2026-12-09 review
+status: draft   # pin map as used by this fixture
 package: {case: DSC 10-pin WSON + EP, pads: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]}
 pins:
   "1": {name: IN_1, role: power_in}

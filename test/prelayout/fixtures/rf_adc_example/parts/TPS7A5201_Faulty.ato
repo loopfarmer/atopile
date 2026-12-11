@@ -2,8 +2,8 @@
 import is_atomic_part
 import has_designator_prefix
 
-component TPS7A5201_R3:
-    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TPS7A5201RGRR", footprint="TI_RPS0012A.kicad_mod", symbol="TPS7A5201_R3.kicad_sym">
+component TPS7A5201_Faulty:
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TPS7A5201RGRR", footprint="TI_RPS0012A.kicad_mod", symbol="TPS7A5201_Faulty.kicad_sym">
     trait has_designator_prefix<prefix="U">
     signal IN_1 ~ pin 1
     signal IN_2 ~ pin 2

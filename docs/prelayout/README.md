@@ -1,10 +1,10 @@
 # Pre-layout checks (`ato build -t prelayout`)
 
-Design note, 2026-12-09. Branch `feature/prelayout-checks`.
+Design note. Branch `feature/prelayout-checks`.
 
 ## Why
 
-The 2026-12-09 review of the UHF board set found its problems after placement and routing. It found them through KiCad ERC/DRC, an HDI audit and a datasheet pass. Examples:
+Design reviews of a recent multi-board RF project found most of their problems after placement and routing, through KiCad ERC/DRC, a fab-capability audit and a datasheet pass. Examples:
 
 - a balun fed on the wrong pin, on a mirror-image footprint;
 - a coupler's termination on its "do not use" pin;
@@ -27,7 +27,7 @@ None of these needs a layout to detect. The netlist, the part numbers, the datas
 | Part picking against JLC/LCSC, `part_lifecycle` | `picker` |
 | Net naming, KiCad netlist, BOM | `prepare-nets`, `update-pcb` |
 
-All of these rely on the typed standard library: `ElectricPower` with a voltage parameter, `I2C`, `DifferentialPair`, and so on. The pcl `.ato` sources use none of it. They are explicit `component`s with `signal X ~ pin N`, an MPN and a footprint file, connected by plain signals. On those designs atopile checks almost nothing. Even a missing footprint file only surfaces at `load-pcb`, as a Python traceback.
+All of these rely on the typed standard library: `ElectricPower` with a voltage parameter, `I2C`, `DifferentialPair`, and so on. Many real designs use none of it. They are explicit `component`s with `signal X ~ pin N`, an MPN and a footprint file, connected by plain signals. On those designs atopile checks almost nothing. Even a missing footprint file only surfaces at `load-pcb`, as a Python traceback.
 
 ## Design
 
@@ -35,13 +35,13 @@ All of these rely on the typed standard library: `ElectricPower` with a voltage 
 .ato ──compile──▶ graph ──extract──▶ Design (parts, pins, nets)          prelayout.yaml (intent)
                                          │                                     │
                     parts/profiles/*.yaml (datasheet as data) ──┐              │
-                    edaloop house rules (select("summit/…")) ───┼──▶ checks ◀──┘
+                    edaloop house rules (select("<fab>/…")) ───┼──▶ checks ◀──┘
                                                                 ▼
                      <build>.prelayout.{txt,json}   <build>.layout-constraints.json
 ```
 
 - **Target.** The `prelayout` build target (`src/atopile/prelayout/build_step.py`) runs right after `post-instantiation-design-check` and before `load-pcb`. That means it still runs when a footprint is missing.
-  - `ato build -b <build> -t prelayout -x default` runs it alone, in under a second on the digitizer.
+  - `ato build -b <build> -t prelayout -x default` runs it alone, in under a second on a 200-part board.
   - Listing `prelayout` in a build's `targets:` runs it with every build.
 - **Extraction** (`extract.py`). Each `is_atomic_part` becomes a `Part`. Its pins come from the `pin N` leads (their pad regex), and each pin's names come from the component's own `signal X ~ pin N` lines, which are direct edges only.
   - Nets are the connectivity of those leads.
@@ -70,7 +70,7 @@ All of these rely on the typed standard library: `ElectricPower` with a voltage 
 - **Fab-house rules** (`houserules.py`) call edaloop's `select()` (branch `feat/house-rules`, unmodified), either installed or through `edaloop_src`. atopile holds no house numbers. If edaloop is missing, the report lists the fab check under "not run" with the reason.
 - **Outputs:**
   - `<build>.prelayout.txt` and `.json`: findings sorted by severity, each with its check id, part, pin, net, message, source and fix; plus the checks that did not run and why, stats such as the enable topology, and the waivers;
-  - `<build>.layout-constraints.json`: see `pcl-integration.md`.
+  - `<build>.layout-constraints.json`: see below.
 - **Gating.** With `fail_on: error` (the default), any error fails the build target. `fail_on: warning` and `fail_on: never` are also available.
 
 ## Check list
@@ -155,34 +155,51 @@ All of these rely on the typed standard library: `ElectricPower` with a voltage 
 | Friis cascade (gain, NF) when every stage has data | `rf.cascade` | ◐ engine done; profiles don't carry gain/NF yet |
 | S-parameter cascade, mismatch | — | ✗ stays in the project's RF models |
 
-## Review findings caught before layout
+## Layout constraints output
 
-The fixture `test/prelayout/fixtures/review_r3` rebuilds the R3 sections as the review found them (`before.ato`) and as fixed (`after.ato`). The test `test_prelayout_build.py` asserts every ✓ below.
+`<build>.layout-constraints.json` (schema `atopile.layout-constraints/1`) is the input a layout tool or board script reads:
 
-| Review item | Caught by | Before | After |
-|---|---|---|---|
-| 1. HDI via drill and ring below capability | `fab.through_drill`, `fab.through_ring`, `fab.micro_ring` (house + `layout_intent`) | error | clean |
-| 2. Traces and space below capability | `fab.track_width`, `fab.spacing` | error (space) | clean |
-| 3. Signal via-in-pad, unfilled | `fab.via_in_pad`, `fab.via_fill_drill` | error | clean |
-| 4. Stackup not confirmed | `fab.impedance_unconfirmed` | warning | warning (still open) |
-| 5. SXLP-550+ rolls off in band | `rf.band_coverage` | error | clean (LFCN-630+) |
-| 6. TCM2-33WX+ pinout and land | `pinmap.name_mismatch` (pins 3, 5, 6), `pin.gnd_not_grounded` (pin 5), `footprint.land` (mirror image) | 5 errors | clean |
-| 7. No power sequencing | `seq.order` ×3, `seq.pg_grounded` | errors | `seq.pg_grounded` remains for the U7/U8 bucks, which R3 still has |
-| Fix pass: TPS7A5201RGRR does not exist | `bom.not_orderable` | error | clean |
-| Fix pass: TPS7A52 needs ≥ 47 µF | `power.output_cap` | error | clean |
-| Fix pass: ADC3669IRTDR | `bom.not_orderable` | error | clean |
-| Fix pass: TPS7A94 FB_PG divider | `rule.divider` ×3 | error | clean |
-| Datasheet pass: ADC-20-4+ pins 4/5 | `rule.resistor_to`, `pin.must_be_nc`, `pinmap.name_mismatch` | errors | clean |
-| Zone-4 anti-alias (still open) | `rf.alias_rejection` | error | error (correct: still open) |
-| TCM1-63AX+ mirrored footprint, RLM-33-2W+ invented footprint, QPL9547 land | `footprint.land`, `footprint.pads_vs_package` | — | same checks; need those profiles |
-| PHA-1+ vs PHA-1H+ | `bom.no_profile` only | — | ◐ |
-| LTCC / Cauer model fidelity, stale fab drawing | — | — | ✗ not a netlist property |
+| Key | Contents |
+|---|---|
+| `layout_intent` | Via geometry (`vias.{through,micro}.{drill,pad}`), `min_track_mm`, `min_space_mm`, `via_in_pad`, already checked against the house. |
+| `net_classes` | Impedance, width, gap, skew and member nets per class. |
+| `kicad.classes`, `kicad.netclass_patterns` | Drop-in `net_settings` block for a `.kicad_pro`. |
+| `diff_pairs[]` | `p`, `n`, `class`, `width_mm`, `gap_mm`, `max_skew_mm`, `impedance_ohm`. |
+| `length_groups[]` | `nets`, `max_delta_mm` (exported, not enforced). |
+| `rails[]` | `net`, `voltage`, `current_a`, `min_width_mm.{outer,inner}` (IPC-2221). |
+| `nets[]`, `parts[]` | Member pins per net, for matching when net names differ. |
+| `house` | The limits and citations used. |
 
-Run against the real digitizer `.ato` (R2 sources, with the overlay in `digitizer-overlay/`), the checks report 9 errors. See `demo.md`.
+Nets with no hierarchical name get names like `N_<part>.<pin>`, which KiCad renames, so match those by their `pins`. `override_net_name` avoids the problem for nets in a class or pair.
+
+For netlists that don't come from atopile (for example a Python board script), write the JSON accepted by `atopile.prelayout.model.design_from_dict` and run:
+
+```bash
+python -m atopile.prelayout netlist.json --project DIR [--build NAME] [--footprints DIR]
+```
+
+It writes the same outputs and exits 1 when there are errors. A starting `prelayout.yaml` is in `test/prelayout/fixtures/rf_adc_example/`.
+
+## Example fixture
+
+`test/prelayout/fixtures/rf_adc_example` holds an RF front end (coupler, filter, balun), an ADC and its supplies, built twice: `before.ato` with seeded faults and `after.ato` with them fixed. `test_prelayout_build.py` asserts each fault is found in `before` and gone in `after`.
+
+| Seeded fault | Caught by |
+|---|---|
+| Via drill and ring, track spacing and via-in-pad below the house limits | `fab.through_drill`, `fab.through_ring`, `fab.micro_ring`, `fab.spacing`, `fab.via_in_pad` |
+| Impedance classes on an unconfirmed stackup | `fab.impedance_unconfirmed` (warning) |
+| Filter whose passband stops inside the band | `rf.band_coverage` |
+| Balun symbol with a wrong pin map, on a mirrored land | `pinmap.name_mismatch`, `pin.gnd_not_grounded`, `footprint.land` |
+| No enforced power-up order | `seq.order`, `seq.pg_grounded` |
+| MPN that isn't an orderable part | `bom.not_orderable` |
+| LDO output capacitance below the datasheet minimum | `power.output_cap` |
+| Power-good divider missing its top resistor | `rule.divider` |
+| Coupler termination on the wrong pin | `rule.resistor_to`, `pin.must_be_nc` |
+| No anti-alias rejection in Nyquist zone 4 (left open in `after` too) | `rf.alias_rejection` |
 
 ## Gaps and next steps
 
-1. **Profiles are written by hand.** That is the price of catching the balun class of bug, because the data has to come from the datasheet. Steps to make it cheaper:
+1. **Profiles are written by hand.** That is the price of catching wrong-pin bugs, because the data has to come from the datasheet. Steps to make it cheaper:
    - an `ingest` that drafts a profile from the PDF pin table, like edaloop's `rules ingest`, with `status: draft` until a person signs it off;
    - a profile library shared across projects.
 2. **Typed-stdlib bridge.** Designs that do use `ElectricPower` and similar could feed rail voltages straight from the solver.
