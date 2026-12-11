@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 
 from atopile.prelayout import houserules
-from atopile.prelayout.checks import fab, parts, power, rf, signal
+from atopile.prelayout.checks import fab, logic, parts, power, rf, signal
 from atopile.prelayout.constraints import Constraints
 from atopile.prelayout.context import Ctx
 from atopile.prelayout.model import Design
@@ -24,6 +24,7 @@ GROUPS = [
     ("rule", parts.check_pin_rules),
     ("signal", signal.run),  # before power: rail widths read the net classes
     ("power", power.run),
+    ("logic", logic.run),  # after power: levels read the rail voltages
     ("fab", fab.run),
     ("rf", rf.run),
 ]

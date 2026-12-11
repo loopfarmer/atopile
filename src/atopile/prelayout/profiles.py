@@ -77,6 +77,10 @@ class PinSpec:
     voltage: dict[str, float] | None = None
     # Datasheet allows leaving the pin open (e.g. EN with an internal pull-up).
     float_ok: bool = False
+    # Logic levels for this pin, over the profile's top-level `logic:`.
+    logic: dict[str, Any] | None = None
+    # Output can be put in high impedance (bus, tri-state): not a fixed driver.
+    tristate: bool = False
 
 
 @dataclass
@@ -172,6 +176,8 @@ def _load_one(path: Path) -> list[Profile]:
                 cite=spec.get("cite"),
                 voltage=spec.get("voltage"),
                 float_ok=bool(spec.get("float_ok", False)),
+                logic=spec.get("logic"),
+                tristate=bool(spec.get("tristate", False)),
             )
         out.append(prof)
     return out

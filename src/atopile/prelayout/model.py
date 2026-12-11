@@ -36,6 +36,8 @@ class Part:
     value: str = ""
     source: str = ""
     """`file:line` of the component definition, when known."""
+    symbol: str = ""
+    """Schematic symbol file as written in the component (relative to `source_dir`)."""
 
     @property
     def footprint_path(self) -> Path | None:
@@ -138,6 +140,7 @@ def design_from_dict(data: dict, base_dir: Path | None = None) -> Design:
             manufacturer=p.get("manufacturer", ""),
             mpn=p.get("mpn", ""),
             footprint=p.get("footprint", "") or "",
+            symbol=p.get("symbol", "") or "",
             source_dir=Path(p["source_dir"]) if p.get("source_dir") else base_dir,
             component=p.get("component", ""),
             designator_prefix=p.get("prefix", p.get("designator_prefix", "")),

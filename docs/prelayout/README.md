@@ -85,8 +85,9 @@ All of these rely on the typed standard library: `ElectricPower` with a voltage 
 | Enable, feedback, RF or supply pin tied to ground | `pin.role_grounded` | ✓ |
 | Unconnected pin; error for required roles (power, enable, feedback, RF, input), warning otherwise; skipped where the profile marks the pin `float_ok` (e.g. EN with an internal pull-up) | `pin.floating` | ✓ |
 | Cross-pin datasheet rules: divider, resistor to X with an ohm window, same net, not net, series cap, pull-up | `rule.*` | ✓ |
-| Driver contention (two outputs on one net), undriven inputs, open-drain without pull-up in general | — | ✗ needs output/input roles on more profiles; the engine is ready |
-| Logic-level compatibility (1.8 V I/O driving 3.3 V I/O) | — | ✗ needs `io_voltage` per pin group, then the same rail resolution |
+| Driver contention: two parts with push-pull `output` / `power_out` / `switch` pins on one net (pins marked `tristate: true` don't count); a push-pull output on ground; open-drain sharing a net with push-pull | `net.contention`, `net.output_grounded`, `net.open_drain_vs_push_pull` | ✓ |
+| Logic levels: driver high and low against receiver VIH/VIL, and the most a driver (or an open-drain pull-up rail) can put on a net against the receiver's absolute maximum. Levels come from a profile `logic:` block (volts, fractions of a supply pin's rail, or `voh_drop_v`); nets that leave the board take a `logic_domains` entry in `prelayout.yaml` (by net name, or by connector `parts` and `pin_names`) | `logic.overvoltage`, `logic.high_too_low`, `logic.low_too_high` | ✓ where profiles have `logic` |
+| Undriven inputs; open-drain with no pull-up | — | ✗ |
 
 ### Footprint and datasheet consistency
 | Check | id | Status |
@@ -96,7 +97,7 @@ All of these rely on the typed standard library: `ElectricPower` with a voltage 
 | Pad set against the datasheet package | `footprint.pads_vs_package` | ✓ |
 | Land geometry against the datasheet land: rotation allowed, **mirror image detected**, pad size | `footprint.land` | ✓ where the profile has `land` |
 | Component pin names against datasheet pin names | `pinmap.name_mismatch`, `pinmap.unknown_pin` | ✓ |
-| Symbol (`.kicad_sym`) pin names against the profile | — | ✗ easy next step; same comparison |
+| Symbol (`.kicad_sym`) pins against the component: a connected pin the symbol lacks (never reaches the schematic), name mismatch, `no_connect` pin on a net, symbol pins the component doesn't declare | `symbol.pin_missing`, `symbol.name_mismatch`, `symbol.nc_connected`, `symbol.pin_extra` | ✓ |
 
 ### Power
 | Check | id | Status |
@@ -200,10 +201,10 @@ It writes the same outputs and exits 1 when there are errors. A starting `prelay
 ## Gaps and next steps
 
 1. **Profiles are written by hand.** That is the price of catching wrong-pin bugs, because the data has to come from the datasheet. Steps to make it cheaper:
-   - an `ingest` that drafts a profile from the PDF pin table, like edaloop's `rules ingest`, with `status: draft` until a person signs it off;
+   - `python -m atopile.prelayout.ingest DATASHEET.pdf --mpn MPN [--package DBV] [--pads N] -o profile.yaml` drafts a profile from the PDF's "Pin Functions" table (needs `pdftotext`): pins, guessed roles, orderables, `status: draft`. It lists pins it could not find; check every pin before setting `status: verified`;
    - a profile library shared across projects.
 2. **Typed-stdlib bridge.** Designs that do use `ElectricPower` and similar could feed rail voltages straight from the solver.
    - Profiles could become a trait (`has_part_profile`), so the checks sit in `implements_design_check`.
    - The extractor already works on any `is_atomic_part`.
-3. **Logic levels, driver contention, ramp and thermal:** see the ✗ rows above.
+3. **Undriven inputs and supply ramp:** see the ✗ rows above.
 4. **Net names for unnamed nets** follow the atopile hierarchy, not KiCad's final names. The layout constraints therefore carry member pins for matching. Use `override_net_name` on anything the router must recognise.

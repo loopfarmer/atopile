@@ -102,6 +102,10 @@ def extract_design(app: fabll.Node) -> Design:
             designator_prefix=prefix,
             source=_source_of(module),
         )
+        try:
+            part.symbol = atomic.get_symbol() or ""
+        except Exception:  # noqa: BLE001 - symbol is optional
+            part.symbol = ""
         leads = [
             c
             for c in module.get_children(direct_only=True, types=fabll.Node)
