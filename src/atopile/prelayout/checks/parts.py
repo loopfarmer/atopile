@@ -201,15 +201,30 @@ def _natkey(s: str):
     return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", s)]
 
 
+def _diff_norm(s: str) -> str:
+    """Normalise a pin name, writing a complement marker (X*, X#, XB, X-) as XN."""
+    s = re.sub(r"[*#]$|(?<=[A-Za-z0-9])-$", "N", s.strip())
+    return _norm(s)
+
+
 def _names_agree(declared: list[str], datasheet: str) -> bool:
     if not declared or not datasheet:
         return True
     # Repeated pins are numbered (IN_2, GND_7): compare the function name.
-    d = _norm(re.sub(r"_\d+$", "", datasheet))
-    for n in declared:
-        m = _norm(n)
-        if not m or m == d or m.startswith(d) or d.startswith(m):
-            return True
+    alternates = [a for a in re.sub(r"_\d+$", "", datasheet).split("/") if a]
+    for alt in alternates:
+        d = _diff_norm(alt)
+        for n in declared:
+            m = _diff_norm(n)
+            if not m or m == d or m.startswith(d) or d.startswith(m):
+                return True
+            # Abbreviations keep the end of the name: OUT0P for CLKout0,
+            # BYP1 for LDObyp1, LD1 for Status_LD1. A true diff leg may add P.
+            short, long_ = sorted(
+                (m.removesuffix("P") if not d.endswith(("P", "N")) else m, d), key=len
+            )
+            if len(short) >= 3 and long_.endswith(short):
+                return True
     return False
 
 
@@ -263,7 +278,6 @@ def _floating_severity(role: str) -> S | None:
         "feedback",
         "rf_in",
         "rf_out",
-        "input",
     ):
         return S.ERROR
     return S.WARNING

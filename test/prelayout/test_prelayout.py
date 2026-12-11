@@ -823,3 +823,23 @@ def test_cli_on_builder_netlist(tmp_path):
     lc = json.loads((tmp_path / "net.layout-constraints.json").read_text())
     assert lc["layout_intent"]["min_space_mm"] == 0.09
     assert (tmp_path / "net.layout-constraints.json").exists()
+
+
+@pytest.mark.parametrize(
+    "declared,datasheet,agree",
+    [
+        ("OUT0P", "CLKout0", True),
+        ("OUT0N", "CLKout0*", True),
+        ("BYP1", "LDObyp1", True),
+        ("LD1", "Status_LD1", True),
+        ("OSCOUTN", "OSCout*/CLKin2*", True),
+        ("IN1P", "FBCLKin/CLKin1", True),
+        ("OUT0N", "CLKout0", False),  # complement leg on the true pin
+        ("SEC_DOT", "PRI_DOT", False),
+        ("GND", "VIN", False),
+    ],
+)
+def test_pin_name_agreement(declared, datasheet, agree):
+    from atopile.prelayout.checks.parts import _names_agree
+
+    assert _names_agree([declared], datasheet) is agree
